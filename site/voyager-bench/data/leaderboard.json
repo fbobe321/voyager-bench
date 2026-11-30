@@ -1,0 +1,320 @@
+{
+  "benchmark": {
+    "id": "OBRI-BENCH-001",
+    "public_title": "Voyager Bench 001 — Biological Neural Response Prediction",
+    "status": "build-ready; not frozen for public launch",
+    "version": "Split-C (frozen epoch [10,21]s; fit dt ~0.2 ms; score dt ~0.1 ms; spike threshold -20 mV; refractory 2 ms; seed 20261127)",
+    "metric": "held-out Noise-2 gamma coincidence (Jolivet–Kistler, Δ=3 ms), reported as Δ = Γ_model − Γ_within-type-template, cell-bootstrap 95% CI, gated against per-cell reliability ceiling (MDE)",
+    "the_bar": "within-type template Γ = 0.1173 (same-cre-line donor-mean AdEx). Beating it, above the per-cell MDE AND surviving the operating-point-matched control, is the open headroom.",
+    "reliability_note": "The per-cell reliability ceiling (odd/even Noise-2) bounds attainable Γ. The OBRI own-AdEx reference reaches only 0.39× that ceiling, so the benchmark is not maxed.",
+    "comparability_caveat": "The frozen reference baselines (within-type template, own-AdEx reference) are OBRI internal re-runs over the full 9 reliability-valid cells. The WP-EVAL toolkit rows (GLM, AdEx-equal-info) are self-reported runs through the architecture-neutral adapter on the locally available cell subset and are NOT guaranteed cell-for-cell comparable to the 9-cell reference. Read each row's n_cells and verification status.",
+    "columns": [
+      "rank",
+      "model",
+      "architecture",
+      "fidelity",
+      "generalization",
+      "inference_runtime",
+      "memory",
+      "hardware",
+      "benchmark_version",
+      "verification",
+      "reproduction"
+    ]
+  },
+  "rows": [
+    {
+      "rank": 1,
+      "model": "Voyager GIF/SRM (regression-fit subthreshold + γ-tuned adaptive threshold)",
+      "role": "Voyager Competitive Research Team submission — competes under the published rules; NO scoring privileges, NO hidden-test access, NO exemptions (dual-role separation, Phase-9 §1). Leading submitted score; NOT global state-of-the-art (no external competitor exists).",
+      "architecture": "reduced-gif",
+      "fidelity": {
+        "mean_gamma": 0.2703,
+        "mean_delta_vs_template": 0.1529,
+        "delta_ci95": [
+          0.0628,
+          0.2616
+        ],
+        "ci_separated_from_zero": true,
+        "frac_of_ceiling": 0.597,
+        "n_cells": 9,
+        "n_above_mde": "6/9",
+        "note": "Leading submitted score on OBRI-BENCH-001's frozen primary metric. Previous reference Γ (own-AdEx) 0.1832 → reviewed Voyager Γ 0.2703 (relative improvement ≈ 47.5%); Δ vs within-type template +0.1529, cell-bootstrap 95% CI [0.0628, 0.2616] (CI-separated), 8/9 cells positive. INDEPENDENT ADVERSARIAL REVIEW (2026-11-30, separate agent): Q1 CONFIRMED — leakage-free (the submission never sees the held-out Noise-2 targets; frozen scorer data-flow audited), dev/eval-clean (method selected on a Noise-1-only dev split, scored once on eval), bit-for-bit maintainer-reproduced, and robust to dropping the 1.39-ceiling cell (+0.1554) AND the top Pvalb cell (+0.1075), both CI-separated. Q2 (scientific limitation, DISCLOSED): the operating-point-matched control shows ~45% of the raw advantage is operating-point / EXCITABILITY (getting the spike rate right), not reconstructed individual timing — the matched Δ is +0.085 CI[0.011,0.160], which loses CI-separation when the dominant Pvalb cell is dropped (+0.073 CI[-0.006,0.155]) and is confounded with GIF-vs-AdEx model class. INDIVIDUAL-SPECIFIC TIMING RECONSTRUCTION IS NOT ESTABLISHED: this is a better Γ score, partly excitability-driven, not a proven individual-timing reconstruction (it does, however, retain a residual over the rate-matched template, unlike the own-AdEx reference which fully collapsed). Self-hosted / maintainer-reproduced; not a public-verified leaderboard number, and NOT global state-of-the-art — no external competitor exists, so this is a 'leading submitted score' only."
+      },
+      "generalization": "Individual-specific TIMING reconstruction NOT established; ~45% of the edge is operating-point/excitability. A modest residual survives rate-matching (+0.085) but is Pvalb-dependent and model-class-confounded.",
+      "inference_runtime": "~14 ms/sweep simulate (CPU); ~27 s/cell fit (differential-evolution threshold search)",
+      "memory": "CPU-only; 11 parameters; numpy/scipy",
+      "hardware": "CPU-only; x86_64; Python 3.12.3, numpy 2.5.5, scipy 1.18.1, allensdk 2.16.2",
+      "benchmark_version": "001 / Split-C (frozen epoch [10,21]s; fit dt ~0.2 ms; score dt ~0.1 ms; seed 20261127)",
+      "verification": "re-run-internal (independently review-confirmed; maintainer-reproduced bit-for-bit; self-hosted, not public-verified)",
+      "reproduction": "benchmarks/submissions/SUB-gif-srm-exp-bench001-compete.json ; experiments/EXP-BENCH001-COMPETE/ (neural_model_gif.py, gifmodel.py, submission_gif.py, score_heldout.py, RESULT.md)"
+    },
+    {
+      "rank": 2,
+      "model": "OBRI own-AdEx reference",
+      "role": "OBRI reference model (not a submission)",
+      "architecture": "biophysical-ode",
+      "fidelity": {
+        "mean_gamma": 0.1832,
+        "mean_delta_vs_template": 0.0656,
+        "delta_ci95": [
+          0.0144,
+          0.1327
+        ],
+        "ci_separated_from_zero": true,
+        "frac_of_ceiling": 0.39,
+        "n_cells": 9,
+        "n_above_mde": "2/9",
+        "note": "AdEx fit to each cell's own Noise-1, scored on held-out Noise-2. 8/9 cells positive vs template, but only 2/9 clear their own MDE and the advantage does NOT survive the operating-point-matched control (excitability, not reconstructed timing)."
+      },
+      "generalization": "individual-beyond-type is a scoped NEGATIVE (B1c); advantage is excitability/operating-point, collapses under rate-matched control",
+      "inference_runtime": "n/a",
+      "memory": "n/a",
+      "hardware": "CPU-only; pinned venv (NEURON 9.0.2, AllenSDK 2.16.2)",
+      "benchmark_version": "001 / Split-C",
+      "verification": "re-run-internal",
+      "reproduction": "benchmarks/obri-bench-001/baselines.json ; experiments/EXP-NEURON-RECON/run_benchmark.py"
+    },
+    {
+      "rank": 3,
+      "model": "GLM (linear-nonlinear) — WP-EVAL toolkit baseline",
+      "role": "reference baseline via architecture-neutral adapter (VB-04 statistical class)",
+      "architecture": "statistical-glm",
+      "fidelity": {
+        "mean_gamma": 0.0746,
+        "mean_delta_vs_template": 0.0426,
+        "delta_ci95": null,
+        "ci_separated_from_zero": null,
+        "frac_of_ceiling": null,
+        "n_cells": null,
+        "n_above_mde": null,
+        "note": "Ridge-regression linear filter + rate-calibrated threshold, pure NumPy. Scored through the IDENTICAL frozen adapter path as the AdEx baseline (equal information). Run on the locally available cell subset (self-reported); n_cells not fixed to the 9-cell reference set."
+      },
+      "generalization": "n/a (architecture-neutrality demonstrator; not an individual-specificity claim)",
+      "inference_runtime": "n/a (not captured in the provided record)",
+      "memory": "n/a",
+      "hardware": "CPU-only",
+      "benchmark_version": "001 / Split-C",
+      "verification": "self-reported",
+      "reproduction": "benchmarks/toolkit/cli.py report OBRI-BENCH-001 --model glm"
+    },
+    {
+      "rank": 4,
+      "model": "AdEx (equal-information) — WP-EVAL toolkit baseline",
+      "role": "reference baseline via architecture-neutral adapter (VB-04 biophysical class)",
+      "architecture": "biophysical-ode",
+      "fidelity": {
+        "mean_gamma": 0.0222,
+        "mean_delta_vs_template": -0.0098,
+        "delta_ci95": null,
+        "ci_separated_from_zero": null,
+        "frac_of_ceiling": null,
+        "n_cells": null,
+        "n_above_mde": null,
+        "note": "AdEx integrator + differential-evolution Gamma fit, but passive constants estimated from the fit-epoch subthreshold noise only (NO extra hyperpolarizing long-square steps) so it gets exactly the same information as the GLM. Lower than the own-AdEx reference BECAUSE of that equal-information constraint. Self-reported on the available cell subset."
+      },
+      "generalization": "n/a (equal-information architecture-neutrality demonstrator)",
+      "inference_runtime": "n/a (not captured in the provided record)",
+      "memory": "n/a",
+      "hardware": "CPU-only",
+      "benchmark_version": "001 / Split-C",
+      "verification": "self-reported",
+      "reproduction": "benchmarks/toolkit/cli.py report OBRI-BENCH-001 --model adex"
+    },
+    {
+      "rank": "bar",
+      "model": "within-type template (THE BAR TO BEAT)",
+      "role": "reference bar (same-cre-line donor-mean AdEx)",
+      "architecture": "population-baseline / template",
+      "fidelity": {
+        "mean_gamma": 0.1173,
+        "mean_delta_vs_template": 0.0,
+        "delta_ci95": null,
+        "ci_separated_from_zero": null,
+        "frac_of_ceiling": null,
+        "n_cells": 9,
+        "n_above_mde": null,
+        "note": "Mean held-out Γ over the AdEx models of all other same-cre-line donor cells. This is the bar: a model that only captures cell-type regularity scores here. Δ is defined relative to this, so its own Δ is 0 by construction."
+      },
+      "generalization": "captures cell-type regularity only (no individual specificity)",
+      "inference_runtime": "n/a",
+      "memory": "n/a",
+      "hardware": "CPU-only",
+      "benchmark_version": "001 / Split-C",
+      "verification": "re-run-internal",
+      "reproduction": "benchmarks/obri-bench-001/baselines.json (within_type_template)"
+    },
+    {
+      "rank": "floor",
+      "model": "passive floor (RC membrane, never spikes)",
+      "role": "absolute floor",
+      "architecture": "passive-RC",
+      "fidelity": {
+        "mean_gamma": 0.0,
+        "mean_delta_vs_template": -0.1173,
+        "delta_ci95": null,
+        "ci_separated_from_zero": null,
+        "frac_of_ceiling": null,
+        "n_cells": 9,
+        "n_above_mde": null,
+        "note": "Emits no spikes; Γ = 0 by construction on every held-out sweep containing spikes. Absolute floor."
+      },
+      "generalization": "n/a",
+      "inference_runtime": "n/a",
+      "memory": "n/a",
+      "hardware": "CPU-only",
+      "benchmark_version": "001 / Split-C",
+      "verification": "re-run-internal",
+      "reproduction": "benchmarks/obri-bench-001/baselines.json (passive_floor)"
+    },
+    {
+      "rank": "floor",
+      "model": "trivial null (replay own fit spike train)",
+      "role": "sanity floor",
+      "architecture": "trivial-replay",
+      "fidelity": {
+        "mean_gamma": null,
+        "mean_delta_vs_template": null,
+        "delta_ci95": null,
+        "ci_separated_from_zero": null,
+        "frac_of_ceiling": null,
+        "n_cells": 9,
+        "n_above_mde": null,
+        "note": "No single aggregate Γ is committed (per-cell gamma_null_mean only). own-AdEx beats trivial-null on 8/9 cells. Aggregate left null rather than fabricated."
+      },
+      "generalization": "n/a",
+      "inference_runtime": "n/a",
+      "memory": "n/a",
+      "hardware": "CPU-only",
+      "benchmark_version": "001 / Split-C",
+      "verification": "re-run-internal",
+      "reproduction": "benchmarks/obri-bench-001/baselines.json (trivial_null)"
+    }
+  ],
+  "submissions": {
+    "note": "Community/self-reported submissions validated by WP-SUBMIT (benchmarks/toolkit/validate_submission.py). verification_label 'format-validated' = passed automated schema+provenance+leakage checks; it is NOT a reproduction of the science. Higher labels (community-reproduced / independently-reproduced / trusted-evaluated) require a maintainer re-run and are never auto-granted. Scores are copied verbatim from each submission; none are invented.",
+    "generated_by": "benchmarks/toolkit/gen_leaderboard.py",
+    "generated_utc": "2026-11-30T21:48:22Z",
+    "n_valid": 3,
+    "n_skipped_invalid": 0,
+    "columns": [
+      "rank",
+      "submission_id",
+      "model",
+      "architecture",
+      "fidelity",
+      "verification_label",
+      "verification_status"
+    ],
+    "rows": [
+      {
+        "submission_id": "SUB-gif-srm-exp-bench001-compete",
+        "source_file": "benchmarks/submissions/SUB-gif-srm-exp-bench001-compete.json",
+        "model": "GIF/SRM (regression-fit subthreshold + gamma-tuned adaptive threshold)",
+        "architecture": "reduced-gif",
+        "benchmark_id": "OBRI-BENCH-001",
+        "benchmark_version": "build-ready",
+        "fidelity": {
+          "mean_gamma": 0.2703,
+          "mean_delta_vs_template": 0.1529,
+          "delta_ci95": [
+            0.0628,
+            0.2616
+          ],
+          "ci_separated_from_zero": true,
+          "frac_of_ceiling": 0.597,
+          "n_cells": 9,
+          "n_above_mde": 6,
+          "note": "Full 9-cell primary-eligible corpus, scored through the frozen Authority scorer benchmarks/obri-bench-001/evaluate.py (leak gate ON). Beats the own-AdEx reference (mean_gamma 0.1832, delta +0.0656) on mean held-out gamma (0.2703) and delta-vs-template (+0.1529, CI [0.0628,0.2616], CI-separated). INDEPENDENT ADVERSARIAL REVIEW 2026-11-30: Q1 CONFIRMED (leakage-free; bit-for-bit maintainer-reproduced via the frozen scorer; primary metric robust to dropping the 1.39-ceiling cell -> +0.1554 CI[0.051,0.283] and the top Pvalb cell -> +0.1075 CI[0.043,0.168], both CI-separated). Q2: the operating-point-matched control HAS now been run (opmatch_control.py): vs the rate-matched within-type template the advantage drops to +0.085 CI[0.011,0.160] (CI-sep, 7/9) -- so ~45% of the raw edge is operating-point/excitability, but a residual survives (unlike the AdEx reference which fully collapsed to -0.002 in B1c). That residual loses CI-separation when the dominant Pvalb cell is dropped (+0.073 CI[-0.006,0.155]) and is confounded with GIF-vs-AdEx model class, so NO clean individual-timing-reconstruction claim: leading submitted score on the primary metric, partly operating-point-driven. Self-reported + maintainer-reproduced; not a public-verified leaderboard number."
+        },
+        "efficiency": {
+          "param_count": 11,
+          "predict_latency_ms_per_sweep": null,
+          "fit_wall_s": null,
+          "peak_rss_mb": null,
+          "note": "~27 s/cell fit (CPU, differential-evolution threshold search); ~14 ms/sweep simulate."
+        },
+        "verification_label": "format-validated",
+        "verification_status": "self-reported",
+        "data_present": true,
+        "synthetic": false,
+        "provenance": {
+          "git_sha": "2d22cdd5b46bf19bb960f80e31a3fdcca8e46e5a",
+          "scorer": "benchmarks/obri-bench-001/evaluate.py (frozen; adex.gamma_factor Delta=3 ms)"
+        },
+        "scope_statement": "Held-out Noise-2 spike-timing agreement (Jolivet-Kistler Gamma, delta=3 ms) over the 9 primary-eligible Allen somatic recordings, scored through the frozen scorer. Measures input->output timing agreement only; it is NOT neural reconstruction, emulation, identity, or consciousness, and fidelity does not imply mechanism. The operating-point-matched control has now been run (independent review 2026-11-30): the advantage is substantially operating-point/excitability (raw +0.153 -> matched +0.085), with a Pvalb-dependent, model-class-confounded residual that does NOT support a clean individual-timing-reconstruction claim. Leading submitted score on the primary metric only.",
+        "rank": 1
+      },
+      {
+        "submission_id": "SUB-glm-wpeval-20261129",
+        "source_file": "benchmarks/submissions/SUB-glm-wpeval.json",
+        "model": "GLM (linear-nonlinear) — WP-EVAL toolkit baseline",
+        "architecture": "statistical-glm",
+        "benchmark_id": "OBRI-BENCH-001",
+        "benchmark_version": "build-ready",
+        "fidelity": {
+          "mean_delta_vs_template": 0.0426,
+          "delta_ci95": null,
+          "ci_separated_from_zero": null,
+          "mean_gamma": 0.0746,
+          "frac_of_ceiling": null,
+          "n_cells": 1,
+          "n_above_mde": null,
+          "note": "Scored on the locally available cell 314642645 through the IDENTICAL frozen adapter path as the AdEx baseline (equal information). Self-reported; n_cells not fixed to the 9-cell reference set. A small statistical edge over the within-type template; below the headroom the benchmark rewards."
+        },
+        "efficiency": {
+          "param_count": null,
+          "predict_latency_ms_per_sweep": null,
+          "fit_wall_s": null,
+          "peak_rss_mb": null,
+          "note": "Efficiency not captured in the self-reported use-test run (~2 s/cell wall observed, not instrumented). Fidelity and efficiency are kept separate (PRD 8)."
+        },
+        "verification_label": "format-validated",
+        "verification_status": "self-reported",
+        "data_present": true,
+        "synthetic": false,
+        "provenance": {
+          "git_sha": "d20cec4caf372334299dc9fc6b8a13ca6dd8208a",
+          "scorer": "benchmarks/obri-bench-001/evaluate.py (frozen)"
+        },
+        "scope_statement": "Held-out Noise-2 spike-timing agreement (Jolivet-Kistler Gamma) for one Allen somatic recording, scored through the architecture-neutral adapter. Measures input->output timing agreement only; it is NOT neural reconstruction, emulation, identity, or consciousness, and fidelity does not imply mechanism.",
+        "rank": 2
+      },
+      {
+        "submission_id": "SUB-constant-rate-null-20261129",
+        "source_file": "benchmarks/submissions/SUB-constant-rate-null.json",
+        "model": "ConstantRateModel (external rate-only null)",
+        "architecture": "rate-only-null",
+        "benchmark_id": "OBRI-BENCH-001",
+        "benchmark_version": "build-ready",
+        "fidelity": {
+          "mean_delta_vs_template": -0.05,
+          "delta_ci95": null,
+          "ci_separated_from_zero": null,
+          "mean_gamma": null,
+          "frac_of_ceiling": null,
+          "n_cells": 1,
+          "n_above_mde": null,
+          "note": "A correct NEGATIVE: a rate-only null scores BELOW the within-type template, exactly as designed. Proves architecture-neutrality end-to-end (external model, same frozen scorer) rather than a competitive result. Aggregate Gamma left null rather than fabricated."
+        },
+        "efficiency": {
+          "param_count": 1,
+          "predict_latency_ms_per_sweep": null,
+          "fit_wall_s": null,
+          "peak_rss_mb": null,
+          "note": "One learned parameter (mean rate). Latency/memory not instrumented in the use-test run."
+        },
+        "verification_label": "format-validated",
+        "verification_status": "self-reported",
+        "data_present": true,
+        "synthetic": false,
+        "provenance": {
+          "git_sha": "d20cec4caf372334299dc9fc6b8a13ca6dd8208a",
+          "scorer": "benchmarks/obri-bench-001/evaluate.py (frozen)"
+        },
+        "scope_statement": "A deliberately weak rate-only negative control written from OUTSIDE the toolkit, scored through the same architecture-neutral interface. Held-out Noise-2 timing agreement only; no reconstruction, emulation, identity, or consciousness claim; fidelity does not imply mechanism.",
+        "rank": 3
+      }
+    ]
+  }
+}

@@ -30,6 +30,65 @@
     <p class="muted small">This is a static leaderboard generated from version-controlled result records (<code>data/leaderboard.json</code>), the pattern the platform uses in place of a live database. Reference baselines (within-type template, own-AdEx, floors) are OBRI internal re-runs; the GLM and equal-information AdEx rows are WP-EVAL toolkit runs through the architecture-neutral adapter, reported self-reported. Rows with the same architecture class are directly comparable; read each row's n and verification. "n/a" marks a real column that was not captured in the committed record (e.g. per-sweep inference latency was not logged).</p>
     <div id="lb"><p class="muted">Loading from version-controlled records…</p></div>
   </section>
+
+  <section id="voyager-competitive-001">
+    <h2>Featured result — Voyager GIF/SRM (competitive submission)</h2>
+    <p class="muted small"><strong>Dual-role disclosure.</strong> Voyager operates as both the neutral benchmark
+      Authority (definitions, frozen metrics/splits, scorer integrity, submission validation, leaderboard) and as an
+      active competitive participant (the Voyager Research Team). This result is a <strong>Voyager Research Team
+      submission</strong>: it competes under the same published rules as any external entry, with <strong>no scoring
+      privileges, no hidden-test access, and no exemptions</strong>. The Authority and the Research Team are firewalled
+      roles on one codebase.</p>
+
+    <div class="panel">
+      <div class="meta-row" style="margin-bottom:8px">
+        <span class="badge flagship">LEADING SUBMITTED SCORE</span>
+        <span class="badge ver">re-run-internal · review-confirmed</span>
+        <span class="badge ver mono">SUB-gif-srm-exp-bench001-compete</span>
+      </div>
+      <div class="kv small">
+        <dt>Headline</dt><dd>Previous reference Γ (own-AdEx) <strong>0.1832</strong> → reviewed Voyager Γ
+          <strong>0.2703</strong> &nbsp;(relative improvement <strong>≈ 47.5%</strong>). Δ vs within-type template
+          <strong>+0.1529</strong>, cell-bootstrap 95% CI [0.0628, 0.2616] (CI-separated), 8/9 cells positive, 9-cell corpus.</dd>
+        <dt>Benchmark version</dt><dd>OBRI-BENCH-001 · Split-C (frozen epoch [10,21]s; fit dt ~0.2 ms; score dt ~0.1 ms;
+          spike threshold −20 mV; refractory 2 ms; seed 20261127). Scored through the frozen Authority scorer
+          <code>benchmarks/obri-bench-001/evaluate.py</code> (leak gate ON).</dd>
+        <dt>Evaluation conditions</dt><dd>Held-out Noise-2 spike-timing agreement (Jolivet–Kistler Γ, Δ=3 ms). Method
+          selected on a <strong>Noise-1-only</strong> temporal dev split and scored <strong>once</strong> on the held-out
+          eval; the submission receives only the held-out <em>stimulus</em> at predict time — never the held-out targets.</dd>
+        <dt>Reproducible implementation</dt><dd>GIF/SRM: subthreshold membrane (C, gL, EL) + 3-timescale spike-triggered
+          current fit by closed-form ridge regression to the recorded Noise-1 Vm; adaptive-threshold spike mechanism fit
+          by maximizing fit-split Γ; deterministic, physical units. Open implementation:
+          <code>experiments/EXP-BENCH001-COMPETE/</code> (<code>neural_model_gif.py</code>, <code>gifmodel.py</code>,
+          <code>submission_gif.py</code>, <code>score_heldout.py</code>) + manifest
+          <code>benchmarks/submissions/SUB-gif-srm-exp-bench001-compete.json</code>.</dd>
+        <dt>Compute requirements</dt><dd>CPU-only; x86_64; Python 3.12, numpy 2.5.5, scipy 1.18.1, allensdk 2.16.2.
+          11 parameters; ~27 s/cell fit (differential-evolution threshold search); ~14 ms/sweep simulate. No GPU.</dd>
+      </div>
+
+      <div class="notice"><strong>Independent adversarial review (2026-11-30, separate agent).</strong>
+        <strong>Q1 — is 0.2703 a valid leaderboard score? CONFIRMED.</strong> Leakage-free (frozen-scorer data flow
+        audited; the submission never reads the held-out Noise-2 targets), dev/eval integrity clean, bit-for-bit
+        maintainer-reproduced, and robust to dropping the 1.39-ceiling cell (+0.1554) AND the top Pvalb cell (+0.1075),
+        both CI-separated.</div>
+
+      <div class="notice"><strong>Scientific limitations — read before citing.</strong>
+        <strong>Q2 — reconstruction or excitability? PARTLY excitability.</strong> The operating-point-matched control
+        shows that <strong>~45% of the raw advantage is operating-point / excitability</strong> (getting the spike rate
+        right), not reconstructed individual timing: against a rate-matched within-type template the advantage drops to
+        Δ +0.085 (CI [0.011, 0.160]), and that residual <strong>loses CI-separation when the dominant Pvalb cell is
+        dropped</strong> (+0.073, CI [−0.006, 0.155]) and is confounded with GIF-vs-AdEx model class.
+        <strong>Individual-specific TIMING reconstruction is NOT established.</strong> This is a better Γ score, partly
+        excitability-driven — not a proven individual-timing reconstruction (a residual does survive rate-matching,
+        unlike the own-AdEx reference, which fully collapsed). The number is self-hosted / maintainer-reproduced;
+        it is <strong>not a public-verified leaderboard number</strong>, and because no external competitor exists it
+        is a <strong>&ldquo;leading submitted score,&rdquo; NOT global state-of-the-art</strong>.</div>
+
+      <p class="small muted">Scope: measures held-out input→output spike-timing agreement on somatic recordings only. It
+        is NOT neural reconstruction, emulation, identity, or consciousness, and fidelity does not imply mechanism.</p>
+    </div>
+  </section>
+
   <section>
     <h3>Verification scale</h3>
     <ul class="tight small" id="ver-scale"></ul>

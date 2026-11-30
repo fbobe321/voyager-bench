@@ -1,0 +1,24 @@
+{
+  "site_name": "Voyager Bench",
+  "headline": "Voyager Bench — Open Benchmarks for Neural Reconstruction",
+  "tagline": "Held-out biological prediction, measured against reliability ceilings — architecture-neutral, provenance-first, honestly scoped.",
+  "generated": "2026-11-29",
+  "stage": "INTERNAL PROTOTYPE",
+  "notices": [
+    "This is a pre-release preview (working title \"Voyager\"). The name and contents may change; nothing here is a final public release.",
+    "Trademark / naming review for \"Voyager\" is PENDING. No clearance is claimed. The name may change before any public release.",
+    "All numbers shown are the actual committed internal evaluations. No demonstration or placeholder scores are invented; anything not yet built is labelled \"placeholder / not yet available\".",
+    "Scientific honesty: a benchmark score measures held-out input→output agreement on recorded data. It is NOT a claim of biological reconstruction, emulation, identity continuity, consciousness, or complete reconstruction. Benchmark performance is distinct from biological discovery."
+  ],
+  "verification_scale": [
+    {"status": "self-reported", "meaning": "Submitter ran the frozen scorer and reported the record. Default for any submission. NOT independently re-run."},
+    {"status": "re-run-internal", "meaning": "A bench maintainer re-ran the submission internally and reproduced the record."},
+    {"status": "public-verified", "meaning": "Reserved for a future maintainer re-run on a public runner. None exist yet."}
+  ],
+  "repo_paths": {
+    "registry": "benchmarks/registry.json",
+    "toolkit": "benchmarks/toolkit/",
+    "flagship_baselines": "benchmarks/obri-bench-001/baselines.json",
+    "result_record_schema": "benchmarks/toolkit/result_record.schema.json"
+  }
+}

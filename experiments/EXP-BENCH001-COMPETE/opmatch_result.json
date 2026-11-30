@@ -1,0 +1,194 @@
+{
+  "meta": {
+    "seed": 20261127,
+    "metric": "GIF held-out Gamma minus within-type template (RAW and operating-point-matched); cell-bootstrap 95% CI",
+    "matched_template_source": "experiments/EXP-NEURON-RECON/control_results.json (B1c, gamma_template_matched_mean, identical held-out sweeps + metric)"
+  },
+  "per_cell": [
+    {
+      "cid": "313862167",
+      "cre": "Sst-IRES-Cre",
+      "gif": 0.2433,
+      "raw": 0.159,
+      "matched": 0.2004,
+      "d_raw": 0.0843,
+      "d_matched": 0.0429,
+      "frac_ceiling": 0.44,
+      "rate_ratio": 0.81
+    },
+    {
+      "cid": "314642645",
+      "cre": "Rorb-IRES2-Cre",
+      "gif": 0.1653,
+      "raw": 0.032,
+      "matched": 0.1299,
+      "d_raw": 0.1333,
+      "d_matched": 0.0354,
+      "frac_ceiling": 1.389,
+      "rate_ratio": 1.59
+    },
+    {
+      "cid": "318808427",
+      "cre": "Nr5a1-Cre",
+      "gif": 0.1534,
+      "raw": 0.08,
+      "matched": 0.0791,
+      "d_raw": 0.0734,
+      "d_matched": 0.0743,
+      "frac_ceiling": 0.246,
+      "rate_ratio": 1.63
+    },
+    {
+      "cid": "321906005",
+      "cre": "Nr5a1-Cre",
+      "gif": 0.091,
+      "raw": 0.144,
+      "matched": 0.1157,
+      "d_raw": -0.053,
+      "d_matched": -0.0247,
+      "frac_ceiling": 0.408,
+      "rate_ratio": 1.1
+    },
+    {
+      "cid": "382982932",
+      "cre": "Nr5a1-Cre",
+      "gif": 0.3449,
+      "raw": 0.108,
+      "matched": 0.1218,
+      "d_raw": 0.2369,
+      "d_matched": 0.2231,
+      "frac_ceiling": 0.631,
+      "rate_ratio": 1.23
+    },
+    {
+      "cid": "396608557",
+      "cre": "Pvalb-IRES-Cre",
+      "gif": 0.7944,
+      "raw": 0.278,
+      "matched": 0.6119,
+      "d_raw": 0.5164,
+      "d_matched": 0.1825,
+      "frac_ceiling": 0.978,
+      "rate_ratio": 0.9
+    },
+    {
+      "cid": "473020156",
+      "cre": "Rorb-IRES2-Cre",
+      "gif": 0.0418,
+      "raw": 0.022,
+      "matched": 0.1532,
+      "d_raw": 0.0198,
+      "d_matched": -0.1114,
+      "frac_ceiling": 0.184,
+      "rate_ratio": 1.68
+    },
+    {
+      "cid": "473943881",
+      "cre": "Htr3a-Cre_NO152",
+      "gif": 0.3679,
+      "raw": 0.166,
+      "matched": 0.0954,
+      "d_raw": 0.2019,
+      "d_matched": 0.2725,
+      "frac_ceiling": 0.646,
+      "rate_ratio": 0.85
+    },
+    {
+      "cid": "478110866",
+      "cre": "Htr3a-Cre_NO152",
+      "gif": 0.2304,
+      "raw": 0.067,
+      "matched": 0.1609,
+      "d_raw": 0.1634,
+      "d_matched": 0.0695,
+      "frac_ceiling": 0.447,
+      "rate_ratio": 1.16
+    }
+  ],
+  "aggregate": {
+    "delta_vs_RAW_template": {
+      "all9": {
+        "n": 9,
+        "mean_delta": 0.1529,
+        "ci95": [
+          0.0628,
+          0.2616
+        ],
+        "ci_separated_from_zero": true,
+        "n_positive": "8/9"
+      },
+      "drop_1.39cell_314642645": {
+        "n": 8,
+        "mean_delta": 0.1554,
+        "ci95": [
+          0.051,
+          0.2825
+        ],
+        "ci_separated_from_zero": true,
+        "n_positive": "7/8"
+      },
+      "drop_top_pvalb_396608557": {
+        "n": 8,
+        "mean_delta": 0.1075,
+        "ci95": [
+          0.0432,
+          0.1679
+        ],
+        "ci_separated_from_zero": true,
+        "n_positive": "7/8"
+      },
+      "drop_both": {
+        "n": 7,
+        "mean_delta": 0.1038,
+        "ci95": [
+          0.0327,
+          0.1747
+        ],
+        "ci_separated_from_zero": true,
+        "n_positive": "6/7"
+      }
+    },
+    "delta_vs_MATCHED_template": {
+      "all9": {
+        "n": 9,
+        "mean_delta": 0.0849,
+        "ci95": [
+          0.0112,
+          0.1603
+        ],
+        "ci_separated_from_zero": true,
+        "n_positive": "7/9"
+      },
+      "drop_1.39cell_314642645": {
+        "n": 8,
+        "mean_delta": 0.0911,
+        "ci95": [
+          0.0053,
+          0.1745
+        ],
+        "ci_separated_from_zero": true,
+        "n_positive": "6/8"
+      },
+      "drop_top_pvalb_396608557": {
+        "n": 8,
+        "mean_delta": 0.0727,
+        "ci95": [
+          -0.0063,
+          0.155
+        ],
+        "ci_separated_from_zero": false,
+        "n_positive": "6/8"
+      },
+      "drop_both": {
+        "n": 7,
+        "mean_delta": 0.078,
+        "ci95": [
+          -0.0122,
+          0.1689
+        ],
+        "ci_separated_from_zero": false,
+        "n_positive": "5/7"
+      }
+    }
+  }
+}

@@ -1,5 +1,8 @@
-data/
-data/raw/
+# Neural data is never committed. Root-anchored so these match the repo-root data dir
+# ONLY -- the published, version-controlled site data (site/voyager-bench/data/*.json,
+# records.js) is intentionally tracked, matching the source repo.
+/data/
+/data/raw/
 __pycache__/
 *.pyc
 *.nwb

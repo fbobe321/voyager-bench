@@ -1,0 +1,94 @@
+{
+  "manifest_version": "1.0.0",
+  "submission_id": "SUB-gif-srm-exp-bench001-compete",
+  "benchmark_id": "OBRI-BENCH-001",
+  "model": {
+    "name": "GIF/SRM (regression-fit subthreshold + gamma-tuned adaptive threshold)",
+    "architecture": "reduced-gif",
+    "training_method": "ridge regression of recorded Noise-1 Vm -> (C,gL,EL)+3-timescale spike-triggered current eta; adaptive-threshold spike mechanism fit by maximizing fit-split Gamma; deterministic; physical units",
+    "entry_point": "experiments/EXP-BENCH001-COMPETE/neural_model_gif.py:GIFModel",
+    "deps": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "allensdk": "2.16.2"
+    }
+  },
+  "result_record": {
+    "record_version": "1.0.0",
+    "benchmark": {
+      "id": "OBRI-BENCH-001",
+      "version": "build-ready",
+      "metric": "held-out Noise-2 gamma coincidence (Jolivet-Kistler, delta=3 ms), reported as Delta = Gamma_model - Gamma_within-type-template with cell-bootstrap 95% CI"
+    },
+    "dataset": {
+      "provider": "ALLEN",
+      "dataset": "Allen Cell Types all-active (30-cell corpus)",
+      "version": "Split-C (frozen epoch [10,21]s; fit dt ~0.2 ms, score dt ~0.1 ms; seed 20261127)",
+      "redistribution": "reference-only (Allen ToU)"
+    },
+    "model": {
+      "name": "GIF/SRM (regression-fit subthreshold + gamma-tuned adaptive threshold)",
+      "architecture": "reduced-gif",
+      "training_method": "ridge regression of recorded Noise-1 Vm -> (C,gL,EL)+3-timescale spike-triggered current eta; adaptive-threshold spike mechanism fit by maximizing fit-split Gamma; deterministic; physical units",
+      "version": "exp-bench001-compete-1"
+    },
+    "metrics": {
+      "fidelity": {
+        "mean_gamma": 0.2703,
+        "mean_delta_vs_template": 0.1529,
+        "delta_ci95": [
+          0.0628,
+          0.2616
+        ],
+        "ci_separated_from_zero": true,
+        "frac_of_ceiling": 0.597,
+        "n_cells": 9,
+        "n_above_mde": 6,
+        "note": "Full 9-cell primary-eligible corpus, scored through the frozen Authority scorer benchmarks/obri-bench-001/evaluate.py (leak gate ON). Beats the own-AdEx reference (mean_gamma 0.1832, delta +0.0656) on mean held-out gamma (0.2703) and delta-vs-template (+0.1529, CI [0.0628,0.2616], CI-separated). INDEPENDENT ADVERSARIAL REVIEW 2026-11-30: Q1 CONFIRMED (leakage-free; bit-for-bit maintainer-reproduced via the frozen scorer; primary metric robust to dropping the 1.39-ceiling cell -> +0.1554 CI[0.051,0.283] and the top Pvalb cell -> +0.1075 CI[0.043,0.168], both CI-separated). Q2: the operating-point-matched control HAS now been run (opmatch_control.py): vs the rate-matched within-type template the advantage drops to +0.085 CI[0.011,0.160] (CI-sep, 7/9) -- so ~45% of the raw edge is operating-point/excitability, but a residual survives (unlike the AdEx reference which fully collapsed to -0.002 in B1c). That residual loses CI-separation when the dominant Pvalb cell is dropped (+0.073 CI[-0.006,0.155]) and is confounded with GIF-vs-AdEx model class, so NO clean individual-timing-reconstruction claim: leading submitted score on the primary metric, partly operating-point-driven. Self-reported + maintainer-reproduced; not a public-verified leaderboard number."
+      },
+      "efficiency": {
+        "param_count": 11,
+        "predict_latency_ms_per_sweep": null,
+        "fit_wall_s": null,
+        "peak_rss_mb": null,
+        "note": "~27 s/cell fit (CPU, differential-evolution threshold search); ~14 ms/sweep simulate."
+      }
+    },
+    "environment": {
+      "hardware": "CPU-only; x86_64",
+      "python": "3.12.3",
+      "key_deps": {
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "allensdk": "2.16.2"
+      },
+      "runtime_s": 317.4,
+      "seeds": [
+        20261127,
+        0
+      ]
+    },
+    "provenance": {
+      "git_sha": "2d22cdd5b46bf19bb960f80e31a3fdcca8e46e5a",
+      "git_dirty": true,
+      "toolkit": "benchmarks/toolkit (OBRI Bench)",
+      "scorer": "benchmarks/obri-bench-001/evaluate.py (frozen; adex.gamma_factor Delta=3 ms)"
+    },
+    "verification": {
+      "status": "self-reported",
+      "data_present": true,
+      "synthetic": false,
+      "note": "Scored by the frozen evaluate.py on the full 9-cell corpus in the pinned venv."
+    }
+  },
+  "scope_statement": "Held-out Noise-2 spike-timing agreement (Jolivet-Kistler Gamma, delta=3 ms) over the 9 primary-eligible Allen somatic recordings, scored through the frozen scorer. Measures input->output timing agreement only; it is NOT neural reconstruction, emulation, identity, or consciousness, and fidelity does not imply mechanism. The operating-point-matched control has now been run (independent review 2026-11-30): the advantage is substantially operating-point/excitability (raw +0.153 -> matched +0.085), with a Pvalb-dependent, model-class-confounded residual that does NOT support a clean individual-timing-reconstruction claim. Leading submitted score on the primary metric only.",
+  "leakage_declaration": {
+    "held_out_targets_read": false,
+    "note": "The model receives only the held-out Noise-2 injected-current STIMULUS at predict time; the held-out spike/voltage response is never read (equal-information, PRD 6.4). Selection/tuning used a Noise-1-only temporal dev split."
+  },
+  "verification": {
+    "status": "self-reported",
+    "synthetic": false,
+    "data_present": true
+  }
+}

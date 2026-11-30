@@ -1,0 +1,57 @@
+{
+  "frac": 0.7,
+  "mean_dev_gamma": 0.0526,
+  "n": 9,
+  "per_cell": {
+    "313862167": {
+      "dev_gamma": 0.0742,
+      "cre": "Sst-IRES-Cre",
+      "fit_s": 103.5
+    },
+    "314642645": {
+      "dev_gamma": 0.0023,
+      "cre": "Rorb-IRES2-Cre",
+      "fit_s": 90.1
+    },
+    "318808427": {
+      "dev_gamma": 0.1027,
+      "cre": "Nr5a1-Cre",
+      "fit_s": 90.3
+    },
+    "321906005": {
+      "dev_gamma": 0.0259,
+      "cre": "Nr5a1-Cre",
+      "fit_s": 51.8
+    },
+    "382982932": {
+      "dev_gamma": 0.0691,
+      "cre": "Nr5a1-Cre",
+      "fit_s": 103.2
+    },
+    "396608557": {
+      "dev_gamma": 0.1168,
+      "cre": "Pvalb-IRES-Cre",
+      "fit_s": 57.7
+    },
+    "473020156": {
+      "dev_gamma": -0.0219,
+      "cre": "Rorb-IRES2-Cre",
+      "fit_s": 91.3
+    },
+    "473943881": {
+      "dev_gamma": 0.0752,
+      "cre": "Htr3a-Cre_NO152",
+      "fit_s": 91.0
+    },
+    "478110866": {
+      "dev_gamma": 0.0292,
+      "cre": "Htr3a-Cre_NO152",
+      "fit_s": 91.2
+    }
+  },
+  "method": "submission_adex",
+  "fit_kwargs": {
+    "popsize": 10,
+    "maxiter": 15
+  }
+}
