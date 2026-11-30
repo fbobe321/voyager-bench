@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "ZENODO:10891892",
+  "source_provider": "ZENODO",
+  "source_identifier": "10891892",
+  "source_version": "Zenodo record 10891892 (Dryad doi:10.5061/dryad.t76hdr87b)",
+  "source_url": "https://zenodo.org/records/10891892",
+  "citation": "Planert H., et al. Data from: Directed and acyclic synaptic connectivity in the human layer 2-3 cortical microcircuit. Dryad, doi:10.5061/dryad.t76hdr87b (Zenodo mirror record 10891892). Primary manuscript: Planert et al., bioRxiv 2023, doi:10.1101/2021.11.08.467668. CC0 public-domain dedication.",
+  "primary_pub_doi": "10.1101/2021.11.08.467668",
+  "license": "CC0-1.0",
+  "license_name": "CC0 1.0 Universal public-domain dedication (Dryad/Zenodo 'cc-zero'); no rights reserved, redistribution permitted.",
+  "redistribution_status": "redistribution-permitted",
+  "redistribution_rationale": "CC0 public-domain dedication permits redistribution; data nonetheless NOT re-hosted by OBRI (fetched from Zenodo/Dryad on demand, gitignored).",
+  "species": "Homo sapiens",
+  "strain": null,
+  "biological_region": "neocortex, layer 2/3 (human; epilepsy-resection 'er' and tumor-resection 'tr' cohorts)",
+  "recording_modality": "electrophysiology",
+  "subject_count": 32,
+  "session_count": null,
+  "longitudinal_tracking": false,
+  "cell_identity_method": "per-cell within-cluster id (cellid_pre/cellid_post); all recorded cells pyramidal (celltype==1), no transcriptomic subtype resolved",
+  "identity_confidence": null,
+  "causal_interventions": ["paired-pulse / multipatch stimulation"],
+  "available_measurements": [
+    "avg_psp_amplitude (EPSP amplitude, mV)",
+    "connection probability (connected 0/1)",
+    "inter-somatic distance",
+    "cluster (recorded microcircuit) id",
+    "patient id",
+    "cell soma coordinates"
+  ],
+  "modality_details": {
+    "electrophysiology": {
+      "recording_type": "multipatch-paired",
+      "spike_sorted": false,
+      "signal_units": "mV (avg EPSP amplitude) / um (inter-somatic distance)",
+      "sampling_rate_hz": null,
+      "measured_quantities": [
+        "PSP/PSC amplitude",
+        "connection probability",
+        "inter-somatic distance"
+      ],
+      "is_functional_efficacy": true
+    }
+  },
+  "file_format": ["CSV", "MAT"],
+  "native_units": "mV (measured EPSP amplitude = functional synaptic efficacy)",
+  "timestamp_reference": "stimulus onset",
+  "coordinate_system": "per-cell soma x/y/z (um) within recorded slice",
+  "total_size": "57.4 MB (data.zip; CC0, fetched not re-hosted)",
+  "total_size_bytes": 57352269,
+  "selectable_assets": [
+    {"path": "data/tconnection_er.csv", "asset_id": null, "size_bytes": 1661718, "sha256": "c6f7d517ab4c85fdff73036e3fceb9e70b51cff2047c3b751f34248423dad3bf"},
+    {"path": "data/tconnection_tr.csv", "asset_id": null, "size_bytes": 246903, "sha256": "b4b6c3df79d1a6202ff170d9436261a24651a3f4624715b1776dbe083b760bb9"}
+  ],
+  "checksums": {"algorithm": "sha256", "values": null},
+  "processing_history": [
+    "multipatch paired-recording acquisition (human L2/3, epilepsy & tumor resection)",
+    "curve-fit average PSP amplitude per connected pair",
+    "OBRI: filter to connected==1 with finite avg_psp_amplitude; frozen grouped-by-patient split (benchmarks/obri-bench-004-humanweights/split.json)"
+  ],
+  "known_limitations": [
+    "Single cell type: all cells pyramidal (celltype==1), single synapse class s11, celltype_pre==celltype_post==1 for every row -> no cell-type-pair variance.",
+    "avg_psp_amplitude is the aggregate paired-connection EPSP amplitude, NOT an individual synapse weight.",
+    "Recoverable structure is a per-recording-session (slice) amplitude offset confounded with acquisition batch (clusterid ~= slice ~= session), NOT biological microcircuit structure (independent review e85373a).",
+    "ER cohort only; the TR (tumor-resection) cohort does not replicate.",
+    "Human slice, standardized conditions; no in-vivo network/behavioral ground truth."
+  ],
+  "evidence_ref": "experiments/EXP-HUMANWEIGHTS-t76hdr87b/RESULT.md ; data/raw/dryad_t76hdr87b/provenance.json ; benchmarks/obri-bench-004-humanweights/BENCHMARK.md"
+}

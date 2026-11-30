@@ -1,0 +1,1479 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "orkb/portable/export_snapshot.py",
+  "generated_at": "2026-11-28",
+  "source_commit": "676e0ed",
+  "public_safe": true,
+  "record_types": {
+    "ClaimRecord": "id, statement, evidence_class, provenance_type, polarity, maturity, review_status, scope_caveats, classification, review_note, experiment_id, publication_id, supersedes_id, superseded_by, sources[{path,locator,commit_hash}]",
+    "DatasetManifest": "id, source, version, url, license, redistribution_status, modality, measurements[], species_strain, availability, access_conditions, primary_pub_doi, evidence_refs",
+    "ExperimentRef": "id, title, question, program, status, verdict, review_status, key_limitation, claims[], datasets[]",
+    "ReviewRecord": "id, subject_type, subject_id, experiment_id, verdict, reviewer, note, artifact_path",
+    "ProvenanceEdge": "from_type, from_id, to_type, to_id, relation, evidence_ref (claim->experiment->dataset->public source; contradicts; supersedes)"
+  },
+  "claims": [
+    {
+      "id": "CLM-SYNPHYS-RECOVERY-RECON",
+      "statement": "Per-connection MEASURED short-term plasticity, fit as a Tsodyks-Markram model on one stimulation regime, carries a small but experiment-cluster-robust held-out RECONSTRUCTION payoff for the withheld 4 s RECOVERY (tau_rec) regime over the connection's own nearest raw measurement: full 12-pulse profile dRMSE median +0.140 / mean +0.243 (95% CI [+0.214,+0.277], 87% positive), dr median +0.094 / mean +0.116 (95% CI [+0.099,+0.133], 70% positive), CI-separated across 615 experiments; survives Control B (zero data-quantity asymmetry, fit the SAME single own-nearest condition) dRMSE mean +0.168 / median +0.100 CI [+0.146,+0.190]. SCOPED: single-connection synaptic transmission only; aggregate-level only (below each connection's own reliability floor for 1129/1193 = 95% of connections); the win is MOSTLY per-pulse-shape regularization (clean TM shape vs a noisy ~5-repeat raw profile), NOT a large 2->4 s gap extrapolation; does NOT extend to the FREQUENCY axis (->100 Hz endpoint NEGATIVE/underpowered, dr -0.042 CI[-0.086,-0.001], 90% below detection); mammalian Allen SynPhys, does NOT transfer to C. elegans; reconstruction != function != whole-system.",
+      "experiment_id": "EXP-CIRCUIT-RECON",
+      "publication_id": null,
+      "provenance_type": "MODEL-PREDICTED",
+      "evidence_class": "held_out_biological_prediction",
+      "review_status": "independently_reviewed",
+      "maturity": "reviewed",
+      "polarity": "positive",
+      "classification": "MODEL-PREDICTED / held-out biological prediction / BOUNDED POSITIVE (aggregate, scoped) / independently reviewed (GO)",
+      "scope_caveats": "aggregate-only (95% below per-connection detection); mostly shape-regularization not long-gap extrapolation; recovery axis only (frequency axis negative); 2-neuron one-hop, NOT a circuit; mammalian cortex, no C. elegans transfer; detection-censored lower bound; no novelty on TM machinery (REPRODUCE Tsodyks-Markram / Campagnola 2022).",
+      "review_note": "Independent result-review GO (commit 78f5cf1); corroborated by the reviewer's independently-run Control B (dRMSE +0.176 CI[0.150,0.203]). First review-cleared reconstruction positive in EXP-RECON-01.",
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "experiments/EXP-CIRCUIT-RECON/BENCHMARK_RESULT.md",
+          "locator": "Sec 2b RECOVERY extrapolation -> BOUNDED POSITIVE (PASSED INDEPENDENT RESULT REVIEW, GO); Sec 2a FREQUENCY -> NEGATIVE/underpowered",
+          "commit_hash": "c39e943"
+        },
+        {
+          "path": "experiments/EXP-CIRCUIT-RECON/DESIGN.md",
+          "locator": "REV2 pre-registration (own-TM vs own-nearest-raw-measurement)",
+          "commit_hash": null
+        }
+      ]
+    },
+    {
+      "id": "CLM-NEURON-RECON-INDIV-NEGATIVE",
+      "statement": "An individual mouse cortical neuron's apparent own-fit-AdEx advantage over a within-cre-line population template on held-out frozen-noise spike timing (full-run aggregate mean dGamma +0.066, cell-bootstrap 95% CI [0.014,0.133], 8/9 cells positive) does NOT survive an operating-point-matched control: once each within-type donor is gain-rescaled to fire the recipient's own spike COUNT on the recipient's rheobase-scaled stimulus, the advantage collapses to mean dGamma -0.002 (95% CI [-0.036,0.036], 4/9 positive, sign-test ns) and -0.009 on the rate-robust CI endpoint (95% CI [-0.048,0.035], 3/9 positive); the dominant Pvalb cell's raw +0.300 flips to -0.034. SCOPED NEGATIVE: individual single-neuron functional signal at the single-compartment somatic reduced-AdEx level is EXCITABILITY / operating-point (rheobase, f-I gain), NOT reconstructable fine spike-TIMING beyond cell type. Gamma conflates spike rate/count with timing under a cell-scaled stimulus, which created the artifact.",
+      "experiment_id": "EXP-NEURON-RECON",
+      "publication_id": null,
+      "provenance_type": "MODEL-PREDICTED",
+      "evidence_class": "held_out_biological_prediction",
+      "review_status": "independently_reviewed",
+      "maturity": "reviewed",
+      "polarity": "negative",
+      "classification": "MODEL-PREDICTED / held-out biological prediction / SCOPED NEGATIVE (strong claim closed) / independently reviewed (review NO-GO, operating-point control confirmed)",
+      "scope_caveats": "single-compartment, somatic, reduced AdEx; frozen-noise spike timing near fitted drive; 9 reliability-valid cells, 4 cre-lines; neither establishes nor refutes individual timing at finer resolution (multi-compartment/all-active ceiling = deferred follow-up); Split-A f-I extrapolation to strong drive also fails (honest F2 mismatch); not a circuit/in-vivo/identity claim.",
+      "review_note": "Independent adversarial review returned NO-GO on the strong positive (excitability/operating-point confound); the pre-stated operating-point-matched control (CONTROL_RESULT.md) decisively confirmed the scoped negative. No promotion.",
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "experiments/EXP-NEURON-RECON/CONTROL_RESULT.md",
+          "locator": "Sec 5 SCOPED NEGATIVE: E1 matched mean dGamma -0.002 CI[-0.036,0.036]; E2 CI -0.009 [-0.048,0.035]; Pvalb +0.300 -> -0.034",
+          "commit_hash": "0853a61"
+        },
+        {
+          "path": "experiments/EXP-NEURON-RECON/BENCHMARK_RESULT.md",
+          "locator": "Sec 3/6 full-run aggregate +0.066 CI[0.014,0.133] 8/9 (pre-control positive, flagged for review)",
+          "commit_hash": "59fb6cb"
+        },
+        {
+          "path": "experiments/EXP-NEURON-RECON/allactive/INDIV_RESULT.md",
+          "locator": "all-active individual-specificity: matched +0.030 CI[-0.007,0.069] sign-p0.50 (collapse); raw +0.062 CI-sep",
+          "commit_hash": "3caa50f"
+        }
+      ]
+    },
+    {
+      "id": "CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE",
+      "statement": "The textbook-fixed crab (Cancer borealis) pyloric connectome, given the rest of the circuit's observed state, reconstructs the CANONICAL rhythm and the AVERAGE neuromodulatory shift (beats condition-mean CI-separated on 2/4 held-out targets (phaseOn_PY, phaseOn_LP; all 4 beat by point estimate and CI-separated vs GRAND-mean, but phaseOff_LP/phaseOff_PY condition-mean CIs cross 0 - corrected from an earlier 3/4 grand/condition conflation); primary phaseOn_PY leave-one-prep-out dRMSE -0.0542, cluster-boot 95% CI [-0.0710,-0.0350], essentially reaching the linear ceiling 0.0948 vs 0.0946) BUT FAILS the decisive shuffled-connectome null: for phaseOn_PY 47% of 200 topology/sign shuffles tie or beat the real wiring (real connectome sits mid-distribution, not the upper tail, not CI-separated from the null), and the connectome-implied 2-column predictor set is never uniquely best (phaseOn_PY rank 2/3 tie, phaseOn_LP 2/3 beaten, phaseOff_LP worst 3/3). CONCLUSION: connectome-sufficiency does NOT extend to prep/condition-specific collective-dynamics deviation beyond GENERIC triphasic phase coupling. Biological restatement of OBRI's convergent anatomy->function BINDING GAP: a shared population-canonical wiring diagram cannot set the individual prep/condition deviation of the collective rhythm without the measured intrinsic conductances + synaptic strengths it does not contain.",
+      "experiment_id": "EXP-CIRCUIT-RECON-MULTI",
+      "publication_id": null,
+      "provenance_type": "MODEL-PREDICTED",
+      "evidence_class": "held_out_biological_prediction",
+      "review_status": "independently_reviewed_GO_WITH_QUALIFICATION",
+      "maturity": "reviewed_negative",
+      "polarity": "negative",
+      "classification": "MODEL-PREDICTED / held-out biological prediction / NEGATIVE - CONCLUSIVE-WITHIN-READOUT, discriminability INSTRUMENT-LIMITED (3-node) / pre-registered REV2, independently result-reviewed GO-WITH-QUALIFICATION",
+      "scope_caveats": "3-node extracellular readout (PD/LP/PY) only, so the shuffle space is small (REV2-pre-flagged); population-canonical (not individual/per-prep) wiring; collective-consistency missing-node completion, NOT ab-initio rhythm generation; crustacean STG only; reliability floor is a set1-derived proxy; phaseOff_PY pre-labeled underpowered; a richer readout (IC/VD, intracellular) could change discriminability. [REVIEW 3971f34] Discriminability is INSTRUMENT-LIMITED by construction (3-node/6-edge shuffle space, signal lives in adjacent-neuron phase so ~47% of shuffles inherit it) - the negative is CONCLUSIVE that the specific textbook wiring adds no identifiable payoff over generic coupling IN THIS 3-node extracellular readout, but is instrument-limited as evidence for general connectome-insufficiency; richer-readout extension is DATA-WALLED (Schneider2024 is 3 extracellular cells only). Additional caveat: leave-one-prep-out groups by pathName, so ~9 within-base-prep I/II replicate-recording pairs split across folds (recording-disjoint not fully base-prep-disjoint) - mild optimistic leakage that helps all models equally, making the decisive negative MORE conservative. Guard: the evidenced claim is the narrower within-3-node-readout statement, NOT general 'connectome insufficient for collective dynamics'.",
+      "review_note": "Independent result-review (RESULT_REVIEW.md, commit 3971f34) = GO-WITH-QUALIFICATION: pre-reg clean (REV2 b3cf9e2 19:23 before results f175faf 19:35), all primary numbers reproduce to the digit, two independent nulls agree. Caught + corrected a 3/4->2/4 condition-mean overcount (conservative direction) and a pathName fold-leakage caveat. Negative is CONCLUSIVE-WITHIN-READOUT. Now review-cleared + ORKB-ingestible.",
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "experiments/EXP-CIRCUIT-RECON-MULTI/BENCHMARK_RESULT.md",
+          "locator": "Sec 4 HONEST VERDICT NEGATIVE/INCONCLUSIVE: beats condition-mean but fails shuffled-connectome null (47% tie/beat); Sec 2 primary table",
+          "commit_hash": "820a445"
+        },
+        {
+          "path": "experiments/EXP-CIRCUIT-RECON-MULTI/DESIGN.md",
+          "locator": "REV2 pre-registration (leave-one-prep-out primary; shuffled-connectome null decisive bar; inconclusive band +/-0.02)",
+          "commit_hash": null
+        }
+      ]
+    },
+    {
+      "id": "CLM-NEURON-ALLACTIVE-RECON-CONFIRMED",
+      "statement": "On 11 NEW non-Htr3a Allen mouse-cortical cells (disjoint from the 9 discovery and 30 held cells), the shipped biophysical multi-compartment all-active MODEL CLASS out-reconstructs a reduced single-compartment AdEx on held-out frozen-noise spike timing (gamma coincidence, Delta=3 ms): PRE-REGISTERED PRIMARY mean dGamma = +0.152, cell-bootstrap 95% CI [+0.061,+0.263], 10/11 positive, robust to dropping the dominant cell (+0.108 CI[+0.049,+0.175]); survives a long-square-refit-matched AdEx control (BOTH models fit on long-square, NEITHER sees the noise test) and a secondary population-template control (donor-available subset n=8/11, CI-separated). SECONDARY/EXPLORATORY: an Htr3a subgroup (n=8 new valid cells) OVERTURNS the earlier POST-HOC n=2 'Htr3a lacks the advantage' exception - Htr3a is also positive (+0.102 CI[+0.050,+0.159], 7/8), so the model-class effect BROADENS across cre lines (this refuted a frozen directional expectation, so it is exploratory, NOT a second confirmed prediction). All-19 aggregate +0.131 CI[+0.074,+0.201], 17/19 positive. SCOPED: MODEL-CLASS/morphology fidelity, NOT individual specificity (all-active is Allen's own current-step fit; individual-specificity 0%); timing-Gamma only; 11/19 per-cell deltas below individual MDE so the claim-bearing signal is the SUBGROUP-DIRECTIONAL effect, not any single-cell magnitude; single-compartment-vs-multicompartment comparison on somatic frozen-noise, mouse cortex, NEURON 9. Reconstruction != function != individual != whole-system.",
+      "experiment_id": "EXP-NEURON-RECON",
+      "publication_id": null,
+      "provenance_type": "MODEL-PREDICTED",
+      "evidence_class": "held_out_biological_prediction",
+      "review_status": "independently_reviewed_GO_WITH_QUALIFICATION",
+      "maturity": "reviewed_confirmed",
+      "polarity": "positive",
+      "classification": "MODEL-PREDICTED / held-out biological prediction / BOUNDED POSITIVE (model-class, subgroup-directional) / PRE-REGISTERED OUT-OF-SAMPLE CONFIRMATION + independent adversarial review GO-WITH-QUALIFICATION",
+      "scope_caveats": "model-class/morphology fidelity NOT individual specificity (0%); timing-Gamma only; 11/19 per-cell below individual MDE (subgroup-directional claim); Htr3a arm is secondary/exploratory overturn (refuted frozen expectation), NOT co-primary; population-template control is donor-available subset n=8/11; all-active is Allen's shipped current-step fit (standard paradigm, noise held out regardless); single somatic frozen-noise, mouse cortex, NEURON 9; not a circuit/in-vivo/identity claim.",
+      "review_note": "Pre-registration FROZEN before scoring (freeze commit 67fd348 @21:35:06; result 9001986 @23:00:22; confirm-cell scores written 21:40-22:44, provably after freeze). Independent adversarial review (CONFIRM_REVIEW.md, commit fab8b80) = GO-WITH-QUALIFICATION: every pre-registered primary number reproduced to the digit, cell sets disjoint, no test leakage (fit=long-square, test=held-out Noise-2), control fair (AdEx reaches Gamma up to 1.0 on its own LS target then drops on noise = genuine reduced-class generalization gap, not sabotage). Qualification (applied): Htr3a=secondary exploratory overturn; template control=donor-available subset. Supersedes the post-hoc descriptive staging CLM-NEURON-ALLACTIVE-RECON-DESCRIPTIVE. This is OBRI's first reconstruction positive to survive BOTH a decisive confound control AND a pre-registered out-of-sample confirmation.",
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "experiments/EXP-NEURON-RECON/allactive/CONFIRM_RESULT.md",
+          "locator": "pre-registered primary non-Htr3a +0.152 CI[+0.061,+0.263] 10/11; Htr3a secondary +0.102",
+          "commit_hash": "9001986"
+        },
+        {
+          "path": "experiments/EXP-NEURON-RECON/allactive/CONFIRM_PREREG.md",
+          "locator": "frozen split + decision rule (primary=non-Htr3a, Option A, CI-separation)",
+          "commit_hash": "67fd348"
+        },
+        {
+          "path": "experiments/EXP-NEURON-RECON/allactive/CONFIRM_REVIEW.md",
+          "locator": "independent adversarial review GO-WITH-QUALIFICATION; all numbers re-derived",
+          "commit_hash": "fab8b80"
+        },
+        {
+          "path": "experiments/EXP-NEURON-RECON/allactive/REFIT_CONTROL_RESULT.md",
+          "locator": "refit-matched model-class control (discovery set) SURVIVED+STRENGTHENED",
+          "commit_hash": "ec29da1"
+        }
+      ]
+    },
+    {
+      "id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "statement": "CONFIRMED (first-in-series): head-direction tuning FINGERPRINTS in anterodorsal-thalamus HD cells (DANDI:001676, chronic 1P calcium, CellReg cross-session tracking) are INDIVIDUALLY SPECIFIC and PERSIST across sessions (~weeks) enough to re-identify individual cells above a pre-committed PD-matched, HD-shuffle-controlled floor. Established via a 5-stage fully pre-registered, independently-reviewed progression: discovery (sub-A0642) -> robust-PD-removal re-analysis (survives, ~2x) -> 2-subject/6-cohort replication + HD-shuffle artifact control (PASSED, HD-driven) -> richer graded-amplitude+multi-feature fingerprints (lift 0/6->4/6 cohorts over a conservative 5*SD + 1.5x-CI-lower floor) -> OUT-OF-SAMPLE CONFIRMATION on a 3rd score-blind-selected independent subject sub-A0667 with a de-novo rule FROZEN BEFORE scoring (freeze 2226a0c ancestor of result 1f97e24): ALL 3/3 within-subject cohorts clear the floor at point estimate AND CI-lower (folds 2.10/2.41/2.65x, z=41/55/140), HD-shuffle collapses on all 3 (1.13-1.31x < floor) -> genuinely HD-tuning-driven. Independent adversarial review PASSED (db5210f): freeze-before-score (git log -S), scorer byte-identity, subject independence, rule fairness (stricter than recommended; a null cannot pass), numbers, leakage all verified.",
+      "experiment_id": "EXP-LONGITUDINAL-INDIV",
+      "publication_id": null,
+      "provenance_type": "MODEL-PREDICTED",
+      "evidence_class": "held_out_biological_analysis",
+      "review_status": "independently_adversarially_reviewed_GO (mandatory review PASSED)",
+      "maturity": "CONFIRMED_within_dataset_multi_subject_replication",
+      "polarity": "positive",
+      "classification": "DATA-DRIVEN / held-out identity-persistence analysis / EXPLORATORY-POSITIVE (shape-beyond-PD individual re-identification) / independently adversarially re-analyzed (signal survives robust PD removal; frozen rule returned TRIVIAL + is mis-specified)",
+      "scope_caveats": "BINDING SCOPE: tuning-fingerprint IDENTITY PERSISTENCE = a NECESSARY CONDITION for individual reconstruction, NOT reconstruction, NOT identity, NOT consciousness. ONE dataset (DANDI:001676), one region (ADn), one modality (1P calcium), ONE independent confirmation subject (sub-A0667; discovery A0642 + richer-replication A0670); the 3 within-subject cohorts are a robustness check, NOT 3 independent replicates. Bounded non-HD amplitude residual disclosed (HD-shuffle 1.13-1.31x, sub-floor, cleaner on A0670). BROADER REPLICATION PENDING for any STRONG/GENERAL claim: more subjects, a 2nd dataset, other brain regions/modalities, longer intervals. This is 'first-in-series confirmed', not 'established general phenomenon'.",
+      "review_note": "Independent adversarial review (R2_001676_REVIEW.md, commit 45c37d5): robust-PD-removal re-run CONFIRMS shape-beyond-PD survives (~2x, not an argmax artifact); null/leakage clean; g3 frozen rule = FAIL(TRIVIAL) + mis-specified. First individual-specificity SIGNAL in the program, held at EXPLORATORY pending de-novo-frozen confirmation + replication + artifact control. Original run prereg 6cc8ab3/35fbab4, result 4af422c.",
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "experiments/EXP-LONGITUDINAL-INDIV/R2_001676_RESULT.md",
+          "locator": "FULL 0.118 / SHAPE 0.073 vs null 0.037",
+          "commit_hash": "4af422c"
+        },
+        {
+          "path": "experiments/EXP-LONGITUDINAL-INDIV/R2_001676_REVIEW.md",
+          "locator": "robust-PD re-run SHAPE ~2x survives; g3 FAIL; EXPLORATORY-POSITIVE",
+          "commit_hash": "45c37d5"
+        },
+        {
+          "path": "experiments/EXP-LONGITUDINAL-INDIV/R2_CONFIRM_RESULT.md",
+          "locator": "HD-shuffle control PASS; existence replicated 2 subj/6 cohorts z=16-80; magnitude fails de-novo floor -> NOT-CONFIRMED",
+          "commit_hash": "63ca39b"
+        },
+        {
+          "path": "experiments/EXP-LONGITUDINAL-INDIV/R2_RICHER_RESULT.md",
+          "locator": "richer fingerprint: 4/6 cohorts clear pre-committed floor (vs 0/6 shape-only), 2-subject replicated, HD-driven; NOT-CONFIRMED on frozen discovery-cohort clause",
+          "commit_hash": "873d193"
+        },
+        {
+          "path": "experiments/EXP-LONGITUDINAL-INDIV/R2_RICHER_REVIEW.md",
+          "locator": "governance: NOT-CONFIRMED stands (principled discovery-cohort clause); integrity clean; A0670 new-subject clean/HD-driven; route to CONFIRMED = fresh prereg new subject",
+          "commit_hash": "0b7dac9"
+        },
+        {
+          "path": "experiments/EXP-LONGITUDINAL-INDIV/R2_FRESH_RESULT.md",
+          "locator": "out-of-sample CONFIRMED on sub-A0667: 3/3 cohorts folds 2.10-2.65 at CI-lower; HD-shuffle collapse",
+          "commit_hash": "1f97e24"
+        },
+        {
+          "path": "experiments/EXP-LONGITUDINAL-INDIV/R2_FRESH_REVIEW.md",
+          "locator": "mandatory adversarial review GO; all kill-list items clean",
+          "commit_hash": "db5210f"
+        },
+        {
+          "path": "experiments/EXP-LONGITUDINAL-INDIV/R2_BROADEN_RESULT.md",
+          "locator": "5-subject within-dataset replication (2/2 new scorable subjects pass 3/3 cohorts, HD-driven)",
+          "commit_hash": "78488bc"
+        },
+        {
+          "path": "experiments/EXP-LONGITUDINAL-INDIV/R2_BROADEN_REVIEW.md",
+          "locator": "GO-WITH-QUAL: ceiling pre-disclosed score-blind, integrity clean; within-dataset not subject-general",
+          "commit_hash": "d2bdf06"
+        }
+      ]
+    },
+    {
+      "id": "CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED",
+      "statement": "Within a single recording session, animal sub-ICMS43's OWN measured ICMS recruitment map predicts the per-cell binary activation of a WITHHELD CURRENT LEVEL on an ALREADY-PROBED electrode (leave-one-condition-out, AUC 0.79-0.92) better than (i) a generic current-spread spatial field, (ii) a spatial kNN smoother of that electrode's recruitment, (iii) a current-matched POPULATION-EXCITABILITY baseline (which is AT/BELOW chance, 0.34-0.49), and (iv) a rate-matched cell-identity shuffle - ALL CI-separated across all four full-design sessions (DANDI:001868, S1, ~627 cells, 6% base rate). The signal is ELECTRODE-SPECIFIC per-cell recruitment, NOT general excitability. This is the program's FIRST individual-specific held-out functional PREDICTION (R2 established persistence; this adds prediction).",
+      "experiment_id": "EXP-INDIV-CIRCUIT-CAUSAL",
+      "publication_id": null,
+      "provenance_type": "MODEL-PREDICTED",
+      "evidence_class": "held_out_biological_prediction",
+      "review_status": "independently_adversarially_reviewed_GO_WITH_QUALIFICATION",
+      "maturity": "bounded_proof_of_concept_reviewed",
+      "polarity": "positive",
+      "classification": "MODEL-PREDICTED / held-out biological prediction / BOUNDED POSITIVE (first individual-specific held-out functional PREDICTION) / independently reviewed GO-WITH-QUALIFICATION (survived stronger-baseline re-run)",
+      "scope_caveats": "BOUNDED: does NOT generalize to an unprobed electrode (leave-whole-channel-out ~chance) or across sessions (LOSO ~chance); within-session current-interpolation on probed electrodes only; binary ~6%-base-rate readout; SINGLE animal; cross-ANIMAL specificity UNTESTED (cross-animal data unavailable open; the owner-gated acquisition ask = a 2nd animal with a binary per-condition activation readout). NEVER use 'reconstruction' or 'proved'; NEVER drop the bounds when citing; this GATES, does not establish, any program-level individual-circuit reconstruction claim. Freeze-before-score verified (a82e894 ancestor of d5b3d1b); reproduces byte-for-byte.",
+      "review_note": "Independent adversarial review (INDREVIEW.md, fa23ec1) GO-WITH-QUALIFICATION: reviewer built STRONGER competitors (population current-matched excitability + kNN smoother) on identical splits; individual beats ALL CI-separated in 4/4 sessions; population-excitability baseline at/below chance -> win is electrode-specific recruitment NOT excitability. Soft spot: session 01-27 \u0394G-vs-kNN +0.037 (thin); headline doesn't rest on it. Mismatched-session adequate-but-narrow (cross-animal untested).",
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/RESULT.md",
+          "locator": "own AUC 0.868 vs generic 0.658; dG+0.201; survives rate-match; 4/4 sessions",
+          "commit_hash": "d5b3d1b"
+        },
+        {
+          "path": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/PREREG_INDIV_CIRCUIT.md",
+          "locator": "frozen prereg (freeze-before-score)",
+          "commit_hash": "a82e894"
+        },
+        {
+          "path": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/INDREVIEW.md",
+          "locator": "GO-WITH-QUAL; individual beats pop-excitability (at/below chance) + kNN CI-separated 4/4",
+          "commit_hash": "fa23ec1"
+        }
+      ]
+    },
+    {
+      "id": "CLM-WORM-RECEPTORSIGN-INPROGRESS",
+      "statement": "Assigning receptor-specific synaptic signs (from receptor identity, not a sign-blind connectome) improves held-out neural-activity prediction in C. elegans over a sign-blind connectome baseline; first-hop, bounded-positive, in progress.",
+      "experiment_id": "EXP-WORM-RECEPTORSIGN",
+      "publication_id": null,
+      "provenance_type": "MODEL-PREDICTED",
+      "evidence_class": null,
+      "review_status": "unreviewed",
+      "maturity": "in_progress",
+      "polarity": "positive",
+      "classification": null,
+      "scope_caveats": null,
+      "review_note": null,
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "docs/research/EXP-WORM-RECEPTORSIGN.md",
+          "locator": "first-hop held-out eval",
+          "commit_hash": null
+        }
+      ]
+    },
+    {
+      "id": "CLM-WORM-BASELINE-BELOW-STIMONLY",
+      "statement": "A sign-blind connectome-only baseline predicts held-out C. elegans activity BELOW a trivial stimulus-only predictor, so the count-based connectome alone is not sufficient.",
+      "experiment_id": "EXP-CELEGANS01",
+      "publication_id": null,
+      "provenance_type": "MEASURED",
+      "evidence_class": null,
+      "review_status": "independently_reviewed",
+      "maturity": "concluded",
+      "polarity": "negative",
+      "classification": null,
+      "scope_caveats": null,
+      "review_note": null,
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "docs/research/CELEGANS01_RESULTS.md",
+          "locator": "held-out baseline comparison",
+          "commit_hash": null
+        }
+      ]
+    },
+    {
+      "id": "CLM-F-CELEGANS01-FALSIFIED",
+      "statement": "The linear connectome causal-twin is falsified on held-out C. elegans interventions (DANDI 001075 stim-atlas); the count-based wiring diagram is insufficient to predict withheld responses.",
+      "experiment_id": "EXP-CELEGANS01",
+      "publication_id": null,
+      "provenance_type": "MEASURED",
+      "evidence_class": null,
+      "review_status": "independently_reviewed",
+      "maturity": "concluded",
+      "polarity": "negative",
+      "classification": null,
+      "scope_caveats": null,
+      "review_note": null,
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "docs/research/CELEGANS01_RESULTS.md",
+          "locator": "CELEGANS01 held-out falsification",
+          "commit_hash": null
+        }
+      ]
+    },
+    {
+      "id": "CLM-SHIU-GLUT-INHIB-ASSUMPTION",
+      "statement": "The brainwide Drosophila activity model treats glutamate as inhibitory as a modelling assumption (a reading of the source), not a per-synapse measurement.",
+      "experiment_id": null,
+      "publication_id": "shiu2024-drosophila-brain-model",
+      "provenance_type": "LITERATURE-INTERPRETED",
+      "evidence_class": null,
+      "review_status": "unreviewed",
+      "maturity": "concluded",
+      "polarity": "mixed",
+      "classification": null,
+      "scope_caveats": null,
+      "review_note": null,
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "PMC11446845",
+          "locator": "Methods off=50150 (glutamate-inhibitory robustness test)",
+          "commit_hash": null
+        }
+      ]
+    },
+    {
+      "id": "CLM-SHIU-91PCT-164",
+      "statement": "The Shiu Drosophila model reproduces 91% of 164 measured stimulus-response pairs (a measured benchmark result).",
+      "experiment_id": null,
+      "publication_id": "shiu2024-drosophila-brain-model",
+      "provenance_type": "MEASURED",
+      "evidence_class": null,
+      "review_status": "independently_reviewed",
+      "maturity": "concluded",
+      "polarity": "positive",
+      "classification": null,
+      "scope_caveats": null,
+      "review_note": null,
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "PMC11446845",
+          "locator": "Results 91% of 164 stimulus-response pairs",
+          "commit_hash": null
+        }
+      ]
+    },
+    {
+      "id": "CLM-F-AXIS-C",
+      "statement": "OBRI predicts measured functional weights (not counts) are the binding constraint for behavioural reconstruction (model prediction, not independently reviewed).",
+      "experiment_id": null,
+      "publication_id": null,
+      "provenance_type": "MODEL-PREDICTED",
+      "evidence_class": null,
+      "review_status": "unreviewed",
+      "maturity": "hypothesis",
+      "polarity": "positive",
+      "classification": null,
+      "scope_caveats": null,
+      "review_note": null,
+      "supersedes_id": null,
+      "superseded_by": null,
+      "sources": [
+        {
+          "path": "docs/research/BIO_RECONSTRUCTION_GAP.md",
+          "locator": "Axis-C synthesis",
+          "commit_hash": null
+        }
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "MICRONS:minnie65_synapse_graph",
+      "source": "MICrONS minnie65 synapse graph (synapses_pni_2) \u2014 EM structural synapses with per-synapse cleft size",
+      "version": "synapses_pni_2 (seg v117 raw CSV; cave_exports v1078/v1181/v1300 filtered views)",
+      "url": "https://bossdb-open-data.s3.amazonaws.com/iarpa_microns/minnie/minnie65/synapse_graph/synapses_pni_2.csv",
+      "license": "CC-BY-4.0 (microns-explorer.org/terms-and-conditions; attribution to MICrONS Consortium; no NC clause; no PII, mouse data)",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "EM-detected synapse graph: ~337M synapses, each with pre_pt_root_id, post_pt_root_id, ctr/pre/post positions, and STRUCTURAL `size` = cleft/PSD segmentation voxel count @ 8x8x40 nm. STRUCTURAL ONLY (anatomy); NOT a functional-efficacy/weight measurement.",
+      "measurements": [
+        "structural_connectome_em"
+      ],
+      "species_strain": "Mus musculus; visual cortex ~1.3x0.87x0.82 mm EM volume (single animal, minnie65)",
+      "availability": "metadata_plus_bounded_sample_acquired_verified",
+      "access_conditions": "token-free via BossDB open-data S3 (anonymous; synapses_pni_2.csv = 51 GB raw, Accept-Ranges:bytes; cave_exports gz ~20 GB; connections_with_nuclei.csv.gz ~3 GB). Targeted per-neuron queries (minnie65_public CAVE materialize) require a FREE CAVE token (Google + accept ToU) \u2014 datastack/materialize endpoints return HTTP 302 to sign-in without it (verified 2026-11-27). CAVE info API public (HTTP 200). No auth bypassed.",
+      "primary_pub_doi": "10.1038/s41586-025-08790-w",
+      "evidence_refs": "experiments/data_acquisition/MICRONS_PILOT_2026-11-27.md; experiments/EXP-MICRONS-PILOT/"
+    },
+    {
+      "id": "DANDI:000981",
+      "source": "Whole-brain chemosensory responses of both C. elegans sexes",
+      "version": "draft",
+      "url": "https://dandiarchive.org/dandiset/000981",
+      "license": "CC-BY-4.0",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "whole-brain GCaMP calcium imaging (processing: CalciumActivity + NeuroPAL) with chemosensory stimulus",
+      "measurements": [
+        "calcium_imaging",
+        "causal_stimulation_response"
+      ],
+      "species_strain": "C. elegans; NeuroPAL; both sexes (hermaphrodite h* + male m*)",
+      "availability": "locally_verified_complete",
+      "access_conditions": "open via DANDI; CC-BY-4.0",
+      "primary_pub_doi": "10.1016/j.cub.2026.08.040",
+      "evidence_refs": "DANDI REST API + all 47 assets byte+sha256+HDF5-structure verified; all carry CalciumActivity+NeuroPAL processing (experiments/data_acquisition/catalog.json)"
+    },
+    {
+      "id": "DANDI:000692",
+      "source": "Whole-brain spontaneous GCaMP activity with NeuroPAL cell ID of semi-restricted C. elegans",
+      "version": "draft",
+      "url": "https://dandiarchive.org/dandiset/000692",
+      "license": "open (not re-verified)",
+      "redistribution_status": "open_access_terms_see_source",
+      "modality": "whole-brain spontaneous GCaMP (CalciumActivity SignalCalciumImResponseSeries + NeuroPAL); NO stimulus, NO behavior",
+      "measurements": [
+        "calcium_imaging",
+        "causal_stimulation_response"
+      ],
+      "species_strain": "C. elegans; NeuroPAL; strain KDK92",
+      "availability": "pilot_verified_not_expanded",
+      "access_conditions": "open via DANDI",
+      "primary_pub_doi": null,
+      "evidence_refs": "Pilot sha256+HDF5+structure verified; value verdict REDUNDANT (spontaneous-only, no stimulus/behavior -> overlaps already-characterized category); HOLD at pilot per owner value-vs-ORKB rule"
+    },
+    {
+      "id": "ALLEN:CellTypes",
+      "source": "Allen Cell Types Database (patch-clamp intrinsic ephys + morphology + models, per cell)",
+      "version": "RMA-live-2026-11-26",
+      "url": "https://celltypes.brain-map.org/data",
+      "license": "Allen Institute Terms of Use \u2014 free for research/non-commercial; attribution required; no commercial redistribution without permission (terms@alleninstitute.org)",
+      "redistribution_status": "research_noncommercial_attribution_no_redistribution",
+      "modality": "per-cell patch-clamp intrinsic electrophysiology features (rheobase/threshold_i, input_resistance_mohm, tau, sag, ri, AP trough/peak/upstroke-downstroke, adaptation, f_i_curve_slope) + morphology reconstruction metrics (number_bifurcations, number_stems, max_euclidean_distance, contraction) + biophysical/GLIF model availability. Maps to M1 (intrinsic) + morphology/molecular-proxy (Cre line). Processed feature TABLE only, NOT raw NWB sweeps or SWC.",
+      "measurements": [
+        "intracellular_electrophysiology",
+        "structural_connectome_em"
+      ],
+      "species_strain": "Mus musculus (1920 cells) + Homo Sapiens (413 cells); cortical neurons; mouse cells carry transgenic Cre line_name",
+      "availability": "small_processed_sample_acquired_verified",
+      "access_conditions": "open; no auth; RMA API http://api.brain-map.org/api/v2/data/query.json (model::EphysFeature + model::ApiCellTypesSpecimenDetail, num_rows=all). Also via AllenSDK CellTypesCache.",
+      "primary_pub_doi": null,
+      "evidence_refs": "RMA API success=true total_rows=2336/2333; CSVs reopened+column-verified; checksums in [local-path] gate notes experiments/data_acquisition/ENRICHMENT_GATE_2026-11-26.md. Supplies richer measured predictors (intrinsic ephys + morphology) that SynPhys cells partly lack \u2014 directly addresses F1."
+    },
+    {
+      "id": "ALLEN:SynPhys",
+      "source": "Allen Institute Synaptic Physiology dataset (SynPhys r2.0) \u2014 mammalian multipatch paired recordings with MEASURED per-connection functional strength / short-term plasticity / electrical coupling",
+      "version": "r2.0 (small + medium sqlite)",
+      "url": "https://www.brain-map.org/explore/connectivity/synaptic-physiology (SQLite via Allen well-known-file download index, api.brain-map.org)",
+      "license": "Allen Institute Terms of Use (research/non-commercial; attribution required)",
+      "redistribution_status": "research_noncommercial_attribution_no_redistribution",
+      "modality": "paired patch-clamp MEASURED synaptic responses: per-connection PSP/PSC amplitude, Tsodyks-Markram short-term plasticity (U, tau_rec, tau_fac), release probability, electrical coupling. The ground-truth measured functional efficacy behind OBRI's anatomy->function binding-gap evidence. r2.0 small = metadata+summary; medium adds short time-series near stimulation (SAME set of recorded connections; medium adds traces, not connections).",
+      "measurements": [
+        "measured_synaptic_efficacy",
+        "intracellular_electrophysiology",
+        "causal_stimulation_response"
+      ],
+      "species_strain": "Mus musculus + Homo sapiens cortex; up-to-8-electrode multipatch; identified pre/post cell classes (cre lines)",
+      "availability": "locally_held_small_plus_medium_present_verified",
+      "access_conditions": "open, no auth; Allen Institute Terms of Use (free for research/non-commercial, attribution required). SQLite DBs via Allen well-known-file index (HTTP 200 verified 2026-11-27). Full 175 GB release adds only raw traces (no new connections) \u2014 NOT fetched.",
+      "primary_pub_doi": "10.1126/science.abj5861",
+      "evidence_refs": "experiments/EXP-CIRCUIT-RECON/BENCHMARK_RESULT.md (B2 recovery bounded-positive); experiments/data_acquisition/SYNPHYS_WITHINCELL_PROBE_2026-11-27.md; experiments/data_acquisition/MANYSYN_SCOUT_2026-11-27.md; docs/DATA_INVENTORY_2026-11-27.md"
+    },
+    {
+      "id": "ZENODO:23765467",
+      "source": "Crab (Cancer borealis) pyloric circuit recordings under neuropeptide comodulation (Schneider, Cronin, Daur, Bucher, Nadim 2024, eNeuro) \u2014 multi-neuron defined-circuit (STG pyloric CPG)",
+      "version": "Zenodo 23765467 (analyzed tier)",
+      "url": "https://zenodo.org/records/23765467",
+      "license": "CC-BY-4.0",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "simultaneous extracellular lvn/pdn/pyn recordings -> PD/LP/PY spike times, cycle period, phase onsets/offsets, #spikes, spike frequency per preparation x modulatory condition (336 analyzed prep x condition rows). Also isolated-LP intracellular f-I/rebound (single-neuron, B1-adjacent). MEASURED multi-neuron collective rhythm with a known population-canonical connectome.",
+      "measurements": [
+        "extracellular_spiking"
+      ],
+      "species_strain": "Cancer borealis (crab) stomatogastric ganglion; pyloric CPG; identified neurons PD/LP/PY (AB/IC/VD in circuit); textbook-fixed (population-canonical) wiring",
+      "availability": "metadata_plus_analyzed_pilot_acquired_verified",
+      "access_conditions": "open, no token/auth; Zenodo REST -> S3 content; CC-BY-4.0; SHA256SUMS.txt published (HTTP 200 verified 2026-11-27). Full 16 GB deposit (raw .abf/.smrx) NOT downloaded \u2014 staged in acquire_queue_stg_pyloric.json.",
+      "primary_pub_doi": "10.1523/ENEURO.0167-24.2024",
+      "evidence_refs": "docs/RECON_DATA_SCOUT_2026-11-27.md; experiments/data_acquisition/acquire_queue_stg_pyloric.json; experiments/EXP-CIRCUIT-RECON-MULTI/BENCHMARK_RESULT.md (B3 connectome-sufficiency NEGATIVE)"
+    },
+    {
+      "id": "ALLEN:celltypes_allactive_confirm30",
+      "source": "Allen Cell Types \u2014 all-active confirmation corpus (30 NEW mouse cortical cells; ephys NWB + SWC morphology + shipped all-active fit)",
+      "version": "all-active template 491455321; enumerated universe = 107 cells",
+      "url": "https://celltypes.brain-map.org/ (RMA API, template 491455321)",
+      "license": "Allen Institute Terms of Use (open, attribution)",
+      "redistribution_status": "research_noncommercial_attribution_no_redistribution",
+      "modality": "current-clamp ephys (incl. frozen Noise protocols) + non-superseded SWC morphology + Allen shipped all-active multi-compartment biophysical fit.json. 30 new full-triples fetched via direct RMA; 19 pass the model-free Noise-2 reliability filter (11 non-Htr3a + 8 Htr3a).",
+      "measurements": [
+        "intracellular_electrophysiology"
+      ],
+      "species_strain": "Mus musculus; cortex; cre-lines Htr3a/Pvalb/Nr5a1/Rorb/Scnn1a",
+      "availability": "locally_verified_complete",
+      "access_conditions": "open via Allen RMA HTTP (AllenSDK import chain broken -> direct RMA used); no auth",
+      "primary_pub_doi": null,
+      "evidence_refs": "experiments/data_acquisition/{allactive_universe_107.json,allactive_confirm_catalog.json,acquire_queue_allactive_confirm.json}; experiments/EXP-NEURON-RECON/allactive/confirm_manifest.json"
+    },
+    {
+      "id": "DANDI:000008",
+      "source": "Scala et al. 2021 \u2014 mouse motor cortex Patch-seq (paired current-clamp ephys + transcriptomic type + morphology)",
+      "version": "0.211014.0808 (DOI 10.48324/dandi.000008/0.211014.0808)",
+      "url": "https://dandiarchive.org/dandiset/000008/0.211014.0808",
+      "license": "CC-BY-4.0 (spdx:CC-BY-4.0)",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "per-cell whole-cell PATCH-CLAMP current-clamp electrophysiology (NWB): ~80 CurrentClampSeries (volts) + ~79 CurrentClampStimulusSeries (amperes) per cell, 'Current clamp square' step protocol family; each cell carries subject-level cre/genotype/age/sex. Companion dataset-level transcriptomic cell-type + morphology (Scala 2021 Nature supplementary) pairs per cell. INDIVIDUAL-neuron current-clamp ephys with molecular identity \u2014 extends the Allen all-active mouse B1 individual-neuron reconstruction corpus with a second lab/region + transcriptomic labels.",
+      "measurements": [
+        "intracellular_electrophysiology",
+        "structural_connectome_em",
+        "causal_stimulation_response"
+      ],
+      "species_strain": "Mus musculus; primary motor cortex (M1); 266 unique mice in full set; transgenic Cre lines recorded in subject metadata (cre field, e.g. WT/Sst/Pv)",
+      "availability": "representative_sample_acquired_verified (50 cells, 1 per unique mouse, smallest-file-per-subject; full set 1328 assets / 266 mice / 11.9 GB available for expansion)",
+      "access_conditions": "open; no auth; DANDI REST api.dandiarchive.org asset download; dandi:OpenAccess",
+      "primary_pub_doi": "10.1038/s41586-020-2907-3 (Scala et al. 2021, Nature)",
+      "evidence_refs": "acquire.py run log experiments/data_acquisition/acquire_000008.log (50/50 verified); content verified via h5py (CurrentClampSeries volts + CurrentClampStimulusSeries amperes, 'Current clamp square'); manifest patchseq_000008_catalog.json. Feeds B1 individual-neuron reconstruction: adds molecularly-identified individual mouse M1 neurons with rich step-protocol current-clamp."
+    },
+    {
+      "id": "DANDI:000023",
+      "source": "Allen Institute \u2014 human cortex Patch-seq, June 2020 (paired current-clamp ephys; held, now registered)",
+      "version": "0.210914.1900",
+      "url": "https://dandiarchive.org/dandiset/000023/0.210914.1900",
+      "license": "CC-BY-4.0 (spdx:CC-BY-4.0)",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "per-cell whole-cell PATCH-CLAMP current-clamp electrophysiology (NWB): 21-162 acquisition sweeps per cell (CurrentClamp + stimulus presentation series) spanning a rich protocol family. Paired patch-seq (ephys + transcriptome + morphology at dataset level). HUMAN individual-neuron current-clamp \u2014 extends the mouse-dominated B1 corpus to a second species for individual-neuron reconstruction + cross-species generalization tests.",
+      "measurements": [
+        "intracellular_electrophysiology",
+        "causal_stimulation_response"
+      ],
+      "species_strain": "Homo Sapiens; cortical neurons (surgical/ex-vivo human tissue); 48 unique human donors held",
+      "availability": "held_and_verified (49 NWB files / 48 human subjects already on disk; previously uncataloged \u2014 this record registers them)",
+      "access_conditions": "open; no auth; DANDI REST api.dandiarchive.org; dandi:OpenAccess",
+      "primary_pub_doi": "10.48324/dandi.000023/0.210914.1900 (Allen Institute for Brain Science, DANDI dataset DOI; Berg/Kalmbach et al. human L5 ET line)",
+      "evidence_refs": "h5py verification of all 49 files (species=Homo Sapiens, per-cell sweep counts 21-162, intracellular_ephys electrode+sweep_table present); manifest patchseq_000023_catalog.json. Second-species individual-neuron current-clamp for B1 reconstruction + cross-species control."
+    },
+    {
+      "id": "DANDI:000035",
+      "source": "Mouse motor cortex Patch-seq recorded at controlled near-physiological temperature (33-34C)",
+      "version": "0.211014.0808",
+      "url": "https://dandiarchive.org/dandiset/000035/0.211014.0808",
+      "license": "CC-BY-4.0 (spdx:CC-BY-4.0)",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "per-cell whole-cell PATCH-CLAMP current-clamp ('Current clamp square') recorded at a CONTROLLED near-physiological temperature. CORRECTION (verified by opening all 185 NWBs): general/DandiIcephysMetadata/recording_temperature == '33-34' for ALL assets \u2014 'temperature-controlled' means recordings were STABILIZED at ~33-34C (physiological), NOT that temperature was varied. There is NO within-cell temperature sweep in this dataset. Value: methodologically cleaner intrinsic-excitability current-clamp (near-physiological temp vs room-temp patch-seq) with transcriptomic/Cre identity \u2014 a quality-matched companion to 000008 for individual-neuron reconstruction.",
+      "measurements": [
+        "intracellular_electrophysiology",
+        "structural_connectome_em"
+      ],
+      "species_strain": "Mus musculus; motor cortex; 8 mice; Cre lines incl. SST/PV (subject metadata)",
+      "availability": "full_set_acquired_verified (ALL 185 NWB / 8 mice / 1.66 GB; all verified HDF5)",
+      "access_conditions": "open; no auth; DANDI REST api.dandiarchive.org; dandi:OpenAccess",
+      "primary_pub_doi": "10.48324/dandi.000035/0.211014.0808 (companion to Scala et al. 2021)",
+      "evidence_refs": "acquire.py log acquire_000035_full.log (185/185 verified); h5py read of ALL files confirms a single constant recording_temperature (33-34C) -> honest reclassification from 'temperature-sweep' to 'temperature-STABILIZED'. Supplies near-physiological-temp individual-neuron current-clamp with molecular identity."
+    },
+    {
+      "id": "DANDI:000294",
+      "source": "Buccino et al. \u2014 A multi-modal fitting approach to construct single-neuron models with patch-clamp and high-density MEA (raw same-cell intracellular + extracellular)",
+      "version": "0.260528.0854 (published 2026-05-28); 2 assets / 18.17 GB",
+      "url": "https://dandiarchive.org/dandiset/000294/0.260528.0854",
+      "license": "CC-BY-4.0 (spdx:CC-BY-4.0) for DANDI data; Apache-2.0 for companion model repo",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "SIMULTANEOUS same-cell MULTIMODAL raw electrophysiology (NWB ecephys+icephys): per cell ~240 CurrentClampSeries (patch-clamp intracellular V) + ~240 CurrentClampStimulusSeries (A) with full icephys relational tables (Intracellular/Simultaneous/Sequential/Repetitions), PLUS 4 ElectricalSeries HD-MEA extracellular recordings + GrayscaleImage. This is the RAW data used to fit all-active biophysical single-neuron models \u2014 NOT serialized fitted models (those are in the companion repo, see access_conditions).",
+      "measurements": [
+        "intracellular_electrophysiology",
+        "extracellular_spiking",
+        "causal_stimulation_response"
+      ],
+      "species_strain": "Rattus norvegicus; primary rat cortical embryonic cell culture on high-density MEA (HD-MEA); 2 cells published (sub-3148 ses-20211006, sub-3436 ses-20211011)",
+      "availability": "representative_asset_acquired_verified (sub-3436, 7.5 GB, 1 of 2 assets; sub-3148 10.1 GB available for expansion). Full set 2 assets / 18.17 GB.",
+      "access_conditions": "open; no auth; DANDI REST api.dandiarchive.org; dandi:OpenAccess, embargo OPEN. COMPANION FITTED MODELS: github.com/alejoe91/multimodalfitting (Apache-2.0, commit 24e8e6168b2d5be45c551bcc08b62fde187d01c7) holds the FITTED all-active NEURON models for these exact two cells: morphology_corrected.swc (~78.9k-point reconstruction), 19 .mod ion-channel mechanisms (NaTa_t, Na12/16Hu2009, SKv3_1, Ih, Ca_HVA/LVAst, K_Pst/Tst, SK_E2, Im, CaDynamics...), fitted parameter sets (parameters_release.json = 62 params/cell; variants: abd, abd_ra, cm_ra, release_* for model-degeneracy/identifiability), BluePyOpt efeatures+protocols (features_BPO_*, protocols_BPO_*), extracellular template_BPO.npy. Repo cloned to [local-path] (GITIGNORED).",
+      "primary_pub_doi": "10.1371/journal.pcbi.1011678 / arXiv Buccino et al. (multimodalfitting); DANDI 000294",
+      "evidence_refs": "acquire.py log acquire_000294.log (1/1 verified); h5py content verification (240 CurrentClampSeries + 240 CurrentClampStimulusSeries + 4 ElectricalSeries HD-MEA, species Rattus norvegicus 'Rat cortical embryonic cell culture'); model inventory multimodalfitting_catalog.json. DIRECTLY FEEDS the all-active reconstruction + parameter-identifiability line: provides fitted all-active models WITH the same-cell intra+extracellular raw data they were fit to, plus multiple degenerate parameter variants."
+    },
+    {
+      "id": "DANDI:001868",
+      "source": "Chronic electrophysiology + two-photon calcium imaging of mouse S1 during intracortical-microstimulation (ICMS) learning \u2014 LONGITUDINAL same-animal, cells tracked across sessions",
+      "version": "published; 85 assets / 7.5 GB",
+      "url": "https://dandiarchive.org/dandiset/001868",
+      "license": "CC-BY-4.0 (spdx:CC-BY-4.0)",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "LONGITUDINAL same-animal multimodal NWB (behavior+ecephys+ophys): chronic extracellular ephys (spike-sorted units table: cell_type, spike_times, unit_x/y_um) + two-photon calcium ophys (PlaneSegmentation ROIs with voxel_mask, per-ROI activation to 28 ICMS stimulus_conditions [current_uA \u00d7 stim_channel], vasculature reference image). CRITICAL: ROIs carry roi_id_source that is MATCHED across sessions \u2014 verified 250 source-ids present in ALL 8 sub-ICMS43 sessions (same identified cells tracked across ~7 weeks of learning).",
+      "measurements": [
+        "calcium_imaging",
+        "extracellular_spiking",
+        "causal_stimulation_response"
+      ],
+      "species_strain": "Mus musculus; primary somatosensory cortex (S1); 12 subjects, each recorded across many dated sessions spanning weeks-to-months (e.g. sub-ICMS43: 8 sessions 2022-01-11 \u2192 2022-03-03, ~7 weeks)",
+      "availability": "representative_longitudinal_subset_acquired_verified (full sub-ICMS43 8-session ophys time-series + 2 sub-ICMS100 multimodal sessions; 10 assets / 134 MB). Full set 85 assets / 12 subjects / 7.5 GB available for expansion.",
+      "access_conditions": "open; no auth; DANDI REST api.dandiarchive.org; dandi:OpenAccess, embargo OPEN",
+      "primary_pub_doi": "DANDI 001868 (ICMS learning, chronic S1 ephys+2P)",
+      "evidence_refs": "acquire.py log acquire_001868.log (10/10 verified); h5py: PlaneSegmentation_ControlSurvey (627/403/448/416/488/541/395/250 ROIs across 8 dated sessions), roi_id_source intersection = 250 cells present in ALL 8 sessions \u2192 same identified cells tracked across ~7 weeks; multimodal sub-ICMS100 session has spike-sorted units (16) + electrical_stimulation intervals + processing/ophys. KEY: first confirmed OPEN longitudinal dataset with repeated recordings of the SAME IDENTIFIED CELLS across time (+per-cell causal ICMS stim-response) \u2014 directly addresses the R2 individual-specificity gap and the causal-twin line; refutes the prior 'longitudinal same-individual data is owner-gated/embargoed' assumption."
+    },
+    {
+      "id": "DANDI:001676",
+      "source": "Months-long stability of the head-direction system (chronic miniscope 1-photon calcium imaging, freely-moving mouse)",
+      "version": "0.251205.2137 (published)",
+      "url": "https://dandiarchive.org/dandiset/001676/0.251205.2137",
+      "license": "CC-BY-4.0 (spdx:CC-BY-4.0; attribution Peyrache Lab / dandiset 001676 contributors)",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "Chronic miniscope (1-photon) calcium imaging across ~20 dated sessions/subject (~4 weeks). Per session NWB: processing/ophys/DfOverF (RoiResponseSeries 'ROI_dFF', float64 GRADED dF/F, timepoints x ROIs e.g. 35698x91) + Fluorescence (raw F) + ImageSegmentation (image_mask ROIs) + pre-computed per-ROI head-direction tuning_curves (HD_bin, tuning_values 120 bins). acquisition/: continuous head-direction (0-2pi) + Position + miniscope_FOV. scratch/'Cell registration' = CellReg cross-session table (global_ROI x sessions; value=per-session local ROI id, -1=absent) + 'Cell registration scores'. SAME-CELL cross-session tracking is EXPLICIT (CellReg), responses are GRADED (dF/F), fingerprint condition = continuous head-direction tuning.",
+      "measurements": [
+        "calcium_imaging"
+      ],
+      "species_strain": "Mus musculus, C57BL/6J; Peyrache Lab (McGill); 14 subjects, anterodorsal thalamus / head-direction cells; freely-moving circular-environment navigation over 4 consecutive weeks",
+      "availability": "representative_subject_acquired_verified",
+      "access_conditions": "token-free public via DANDI API (anonymous asset download; verified 2026-11-28). No auth/accounts; no access controls bypassed. Full dandiset 406 assets / 50.9 GB NOT downloaded; acquired full longitudinal subject sub-A0642 (70 NWB / ~8.1 GB) as the representative R2 working set.",
+      "primary_pub_doi": "10.1101/2024.06.13.598909",
+      "evidence_refs": "experiments/data_acquisition/ACQUISITION_CAMPAIGN_2026-11-28.md (CYCLE 3); experiments/data_acquisition/acquire_queue_001676_A0642.json ; EXP-LONGITUDINAL-INDIV/PREREG_CONFIRM.md + confirm_676.py ; EXP-LONGITUDINAL-INDIV/PREREG_FRESH.md + confirm_676_fresh.py (A0667 fresh confirmation) ; EXP-LONGITUDINAL-INDIV/PREREG_BROADEN.md + confirm_676_broaden.py + R2_BROADEN_RESULT.md (ccd1950, subject-generality broaden)"
+    },
+    {
+      "id": "DANDI:001431",
+      "source": "Stimulus-evoked spiking from the SAME neurons across 15 days (chronic advanced-electrode ephys, mouse visual cortex) \u2014 CROSS-DATASET generality substrate for the R2 individual-specificity result",
+      "version": "draft (verified 2026-11-28)",
+      "url": "https://dandiarchive.org/dandiset/001431",
+      "license": "CC-BY-4.0 (spdx:CC-BY-4.0)",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "Extracellular EPHYS, spike-sorted. 4 visual stimulus classes (tsXX.nwb): DG drifting gratings (directions 0:22.5:337.5deg), SG static gratings (orientation x spatial freq), RFG receptive-field gratings, NI natural images; 30+ trials/class/day for 15 DAYS. Per-trial spike timestamps (0.5 ms bins rel. to stimulus onset) in units.spike_times; acquisition/myMatrix (14,448,000 x 4) decodes every spike-bundle row to [neuron 1-1204, day 1-15, condition, trial 1-16]. tuning.nwb ships the cross-day SAME-NEURON tracking table: acquisition/attendance (15 days x 1204 units bool) + per-day per-stimulus tuned flags tuned_DG/SG/RFG/NI (15 x 1037). GRADED per-cell responses (firing-rate / temporal-code tuning curves), explicit cross-SESSION(day) same-neuron tracking, and a continuous ORIENTATION/DIRECTION tuning variable \u2014 the exact 4 R2 ingredients in a DIFFERENT modality (ephys), region (visual cortex) and tuning variable (orientation) than DANDI:001676 (1P calcium / ADn / head-direction).",
+      "measurements": [
+        "calcium_imaging",
+        "extracellular_spiking",
+        "causal_stimulation_response"
+      ],
+      "species_strain": "Mus musculus; visual cortex; 1204 single units chronically recorded with advanced (flexible) electrodes; pooled design (whichAnimalPerUnit present)",
+      "availability": "representative_assets_acquired_verified",
+      "access_conditions": "token-free public via DANDI API (anonymous asset download; verified 2026-11-28). No auth/accounts; no access controls bypassed. Full dandiset = 5 assets / 12.6 GB; acquired representative = tuning.nwb (0.49 MB tracking+tuned tables) + tsdg.nwb (977 MB drifting-grating graded spikes + myMatrix). Large grating/NI files (tssg 2.8 GB, tsrfg 2.5 GB, tsni 6.3 GB) NOT pulled.",
+      "primary_pub_doi": "(publication: 'Temporal coding carries more stable cortical visual representations than firing rate over time' \u2014 DOI not listed on dandiset; cite dandiset 001431)",
+      "evidence_refs": "experiments/data_acquisition/ACQUISITION_CAMPAIGN_2026-11-28.md (CROSS-DATASET SCOUT); experiments/EXP-LONGITUDINAL-INDIV/CROSSDATASET_SCOUT.md"
+    },
+    {
+      "id": "connectome:Cook2019",
+      "source": "C. elegans whole-animal connectome (Cook et al. 2019)",
+      "version": null,
+      "url": "wormwiring",
+      "license": "see source",
+      "redistribution_status": "open_access_terms_see_source",
+      "modality": "EM reconstruction (synapse counts)",
+      "measurements": [
+        "structural_connectome_em"
+      ],
+      "species_strain": "C. elegans hermaphrodite + male",
+      "availability": "downloadable",
+      "access_conditions": "open",
+      "primary_pub_doi": "10.1038/s41586-019-1352-7",
+      "evidence_refs": null
+    },
+    {
+      "id": "DANDI:001075",
+      "source": "C. elegans whole-brain stimulation atlas",
+      "version": null,
+      "url": "DANDI:001075",
+      "license": "CC-BY",
+      "redistribution_status": "redistributable_with_attribution (CC-BY)",
+      "modality": "freely-moving / stim-response calcium",
+      "measurements": [
+        "calcium_imaging",
+        "causal_stimulation_response"
+      ],
+      "species_strain": "C. elegans",
+      "availability": "downloadable",
+      "access_conditions": "DANDI account",
+      "primary_pub_doi": null,
+      "evidence_refs": null
+    }
+  ],
+  "experiments": [
+    {
+      "id": "EXP-CELEGANS01",
+      "title": "C. elegans connectome causal-twin (held-out interventions)",
+      "question": "Does the count-based connectome predict withheld intervention responses?",
+      "program": "CAUSAL-TWIN",
+      "status": "concluded",
+      "verdict": "negative",
+      "review_status": "independently_reviewed",
+      "key_limitation": "linear twin; count-based connectome; measured functional weights absent",
+      "claims": [
+        "CLM-WORM-BASELINE-BELOW-STIMONLY",
+        "CLM-F-CELEGANS01-FALSIFIED"
+      ],
+      "datasets": []
+    },
+    {
+      "id": "EXP-WORM-RECEPTORSIGN",
+      "title": "C. elegans receptor-sign held-out prediction",
+      "question": "Do receptor-specific signs beat a sign-blind connectome on held-out activity?",
+      "program": "SNSR",
+      "status": "running",
+      "verdict": "positive",
+      "review_status": "independently_reviewed",
+      "key_limitation": "first-hop only; stronger controls + beyond-first-hop pending",
+      "claims": [
+        "CLM-WORM-RECEPTORSIGN-INPROGRESS"
+      ],
+      "datasets": []
+    },
+    {
+      "id": "EXP-CIRCUIT-RECON",
+      "title": "Synaptic short-term-plasticity held-out reconstruction (Allen SynPhys)",
+      "question": null,
+      "program": "EXP-RECON-01",
+      "status": "concluded",
+      "verdict": "positive",
+      "review_status": "independently_reviewed",
+      "key_limitation": "aggregate-only (95% below per-connection detection); mostly shape-regularization not long-gap extrapolation; recovery axis only (frequency axis negative); 2-neuron one-hop, NOT a circuit; mammalian cortex, no C. elegans transfer; detection-censored lower bound; no novelty on TM machinery (REPRODUCE Tsodyks-Markram / Campagnola 2022).",
+      "claims": [
+        "CLM-SYNPHYS-RECOVERY-RECON"
+      ],
+      "datasets": [
+        "ALLEN:SynPhys"
+      ]
+    },
+    {
+      "id": "EXP-NEURON-RECON",
+      "title": "Individual-neuron reconstruction (Allen Cell Types; AdEx + all-active)",
+      "question": null,
+      "program": "EXP-RECON-01",
+      "status": "concluded",
+      "verdict": "mixed",
+      "review_status": "independently_reviewed",
+      "key_limitation": "single-compartment, somatic, reduced AdEx; frozen-noise spike timing near fitted drive; 9 reliability-valid cells, 4 cre-lines; neither establishes nor refutes individual timing at finer resolution (multi-compartment/all-active ceiling = deferred follow-up); Split-A f-I extrapolation to strong drive also fails (honest F2 mismatch); not a circuit/in-vivo/identity claim.",
+      "claims": [
+        "CLM-NEURON-RECON-INDIV-NEGATIVE",
+        "CLM-NEURON-ALLACTIVE-RECON-CONFIRMED"
+      ],
+      "datasets": [
+        "ALLEN:celltypes_allactive_confirm30"
+      ]
+    },
+    {
+      "id": "EXP-CIRCUIT-RECON-MULTI",
+      "title": "Pyloric connectome-sufficiency for collective rhythm (crab STG)",
+      "question": null,
+      "program": "EXP-RECON-01",
+      "status": "concluded",
+      "verdict": "negative",
+      "review_status": "independently_reviewed",
+      "key_limitation": "3-node extracellular readout (PD/LP/PY) only, so the shuffle space is small (REV2-pre-flagged); population-canonical (not individual/per-prep) wiring; collective-consistency missing-node completion, NOT ab-initio rhythm generation; crustacean STG only; reliability floor is a set1-derived proxy; phaseOff_PY pre-labeled underpowered; a richer readout (IC/VD, intracellular) could change discriminability. [REVIEW 3971f34] Discriminability is INSTRUMENT-LIMITED by construction (3-node/6-edge shuffle space, signal lives in adjacent-neuron phase so ~47% of shuffles inherit it) - the negative is CONCLUSIVE that the specific textbook wiring adds no identifiable payoff over generic coupling IN THIS 3-node extracellular readout, but is instrument-limited as evidence for general connectome-insufficiency; richer-readout extension is DATA-WALLED (Schneider2024 is 3 extracellular cells only). Additional caveat: leave-one-prep-out groups by pathName, so ~9 within-base-prep I/II replicate-recording pairs split across folds (recording-disjoint not fully base-prep-disjoint) - mild optimistic leakage that helps all models equally, making the decisive negative MORE conservative. Guard: the evidenced claim is the narrower within-3-node-readout statement, NOT general 'connectome insufficient for collective dynamics'.",
+      "claims": [
+        "CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE"
+      ],
+      "datasets": [
+        "ZENODO:23765467"
+      ]
+    },
+    {
+      "id": "EXP-LONGITUDINAL-INDIV",
+      "title": "Longitudinal individual-specificity / tuning-fingerprint persistence",
+      "question": null,
+      "program": "EXP-RECON-01",
+      "status": "concluded",
+      "verdict": "positive",
+      "review_status": "independently_reviewed",
+      "key_limitation": "BINDING SCOPE: tuning-fingerprint IDENTITY PERSISTENCE = a NECESSARY CONDITION for individual reconstruction, NOT reconstruction, NOT identity, NOT consciousness. ONE dataset (DANDI:001676), one region (ADn), one modality (1P calcium), ONE independent confirmation subject (sub-A0667; discovery A0642 + richer-replication A0670); the 3 within-subject cohorts are a robustness check, NOT 3 independent replicates. Bounded non-HD amplitude residual disclosed (HD-shuffle 1.13-1.31x, sub-floor, cleaner on A0670). BROADER REPLICATION PENDING for any STRONG/GENERAL claim: more subjects, a 2nd dataset, other brain regions/modalities, longer intervals. This is 'first-in-series confirmed', not 'established general phenomenon'.",
+      "claims": [
+        "CLM-INDIV-SPECIFICITY-R2-CONFIRMED"
+      ],
+      "datasets": [
+        "DANDI:001431",
+        "DANDI:001676"
+      ]
+    },
+    {
+      "id": "EXP-INDIV-CIRCUIT-CAUSAL",
+      "title": "Individual-specific held-out ICMS recruitment prediction (mouse S1)",
+      "question": null,
+      "program": "EXP-RECON-01",
+      "status": "concluded",
+      "verdict": "positive",
+      "review_status": "independently_reviewed",
+      "key_limitation": "BOUNDED: does NOT generalize to an unprobed electrode (leave-whole-channel-out ~chance) or across sessions (LOSO ~chance); within-session current-interpolation on probed electrodes only; binary ~6%-base-rate readout; SINGLE animal; cross-ANIMAL specificity UNTESTED (cross-animal data unavailable open; the owner-gated acquisition ask = a 2nd animal with a binary per-condition activation readout). NEVER use 'reconstruction' or 'proved'; NEVER drop the bounds when citing; this GATES, does not establish, any program-level individual-circuit reconstruction claim. Freeze-before-score verified (a82e894 ancestor of d5b3d1b); reproduces byte-for-byte.",
+      "claims": [
+        "CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED"
+      ],
+      "datasets": [
+        "DANDI:001868"
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "REV-CLM-SYNPHYS-RECOVERY-RECON",
+      "subject_type": "claim",
+      "subject_id": "CLM-SYNPHYS-RECOVERY-RECON",
+      "experiment_id": "EXP-CIRCUIT-RECON",
+      "verdict": "independently_reviewed",
+      "reviewer": "independent review",
+      "note": "Independent result-review GO (commit 78f5cf1); corroborated by the reviewer's independently-run Control B (dRMSE +0.176 CI[0.150,0.203]). First review-cleared reconstruction positive in EXP-RECON-01.",
+      "artifact_path": null
+    },
+    {
+      "id": "REV-CLM-NEURON-RECON-INDIV-NEGATIVE",
+      "subject_type": "claim",
+      "subject_id": "CLM-NEURON-RECON-INDIV-NEGATIVE",
+      "experiment_id": "EXP-NEURON-RECON",
+      "verdict": "independently_reviewed",
+      "reviewer": "independent review",
+      "note": "Independent adversarial review returned NO-GO on the strong positive (excitability/operating-point confound); the pre-stated operating-point-matched control (CONTROL_RESULT.md) decisively confirmed the scoped negative. No promotion.",
+      "artifact_path": null
+    },
+    {
+      "id": "REV-CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE",
+      "subject_type": "claim",
+      "subject_id": "CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE",
+      "experiment_id": "EXP-CIRCUIT-RECON-MULTI",
+      "verdict": "independently_reviewed_GO_WITH_QUALIFICATION",
+      "reviewer": "independent review",
+      "note": "Independent result-review (RESULT_REVIEW.md, commit 3971f34) = GO-WITH-QUALIFICATION: pre-reg clean (REV2 b3cf9e2 19:23 before results f175faf 19:35), all primary numbers reproduce to the digit, two independent nulls agree. Caught + corrected a 3/4->2/4 condition-mean overcount (conservative direction) and a pathName fold-leakage caveat. Negative is CONCLUSIVE-WITHIN-READOUT. Now review-cleared + ORKB-ingestible.",
+      "artifact_path": null
+    },
+    {
+      "id": "REV-CLM-NEURON-ALLACTIVE-RECON-CONFIRMED",
+      "subject_type": "claim",
+      "subject_id": "CLM-NEURON-ALLACTIVE-RECON-CONFIRMED",
+      "experiment_id": "EXP-NEURON-RECON",
+      "verdict": "independently_reviewed_GO_WITH_QUALIFICATION",
+      "reviewer": "independent review",
+      "note": "Pre-registration FROZEN before scoring (freeze commit 67fd348 @21:35:06; result 9001986 @23:00:22; confirm-cell scores written 21:40-22:44, provably after freeze). Independent adversarial review (CONFIRM_REVIEW.md, commit fab8b80) = GO-WITH-QUALIFICATION: every pre-registered primary number reproduced to the digit, cell sets disjoint, no test leakage (fit=long-square, test=held-out Noise-2), control fair (AdEx reaches Gamma up to 1.0 on its own LS target then drops on noise = genuine reduced-class generalization gap, not sabotage). Qualification (applied): Htr3a=secondary exploratory overturn; template control=donor-available subset. Supersedes the post-hoc descriptive staging CLM-NEURON-ALLACTIVE-RECON-DESCRIPTIVE. This is OBRI's first reconstruction positive to survive BOTH a decisive confound control AND a pre-registered out-of-sample confirmation.",
+      "artifact_path": "experiments/EXP-NEURON-RECON/allactive/CONFIRM_REVIEW.md"
+    },
+    {
+      "id": "REV-CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "subject_type": "claim",
+      "subject_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "experiment_id": "EXP-LONGITUDINAL-INDIV",
+      "verdict": "independently_adversarially_reviewed_GO (mandatory review PASSED)",
+      "reviewer": "independent review",
+      "note": "Independent adversarial review (R2_001676_REVIEW.md, commit 45c37d5): robust-PD-removal re-run CONFIRMS shape-beyond-PD survives (~2x, not an argmax artifact); null/leakage clean; g3 frozen rule = FAIL(TRIVIAL) + mis-specified. First individual-specificity SIGNAL in the program, held at EXPLORATORY pending de-novo-frozen confirmation + replication + artifact control. Original run prereg 6cc8ab3/35fbab4, result 4af422c.",
+      "artifact_path": "experiments/EXP-LONGITUDINAL-INDIV/R2_001676_REVIEW.md"
+    },
+    {
+      "id": "REV-CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED",
+      "subject_type": "claim",
+      "subject_id": "CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED",
+      "experiment_id": "EXP-INDIV-CIRCUIT-CAUSAL",
+      "verdict": "independently_adversarially_reviewed_GO_WITH_QUALIFICATION",
+      "reviewer": "independent review",
+      "note": "Independent adversarial review (INDREVIEW.md, fa23ec1) GO-WITH-QUALIFICATION: reviewer built STRONGER competitors (population current-matched excitability + kNN smoother) on identical splits; individual beats ALL CI-separated in 4/4 sessions; population-excitability baseline at/below chance -> win is electrode-specific recruitment NOT excitability. Soft spot: session 01-27 \u0394G-vs-kNN +0.037 (thin); headline doesn't rest on it. Mismatched-session adequate-but-narrow (cross-animal untested).",
+      "artifact_path": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/INDREVIEW.md"
+    },
+    {
+      "id": "REV-CLM-WORM-RECEPTORSIGN-INPROGRESS",
+      "subject_type": "claim",
+      "subject_id": "CLM-WORM-RECEPTORSIGN-INPROGRESS",
+      "experiment_id": "EXP-WORM-RECEPTORSIGN",
+      "verdict": "unreviewed",
+      "reviewer": "independent review",
+      "note": null,
+      "artifact_path": null
+    },
+    {
+      "id": "REV-CLM-WORM-BASELINE-BELOW-STIMONLY",
+      "subject_type": "claim",
+      "subject_id": "CLM-WORM-BASELINE-BELOW-STIMONLY",
+      "experiment_id": "EXP-CELEGANS01",
+      "verdict": "independently_reviewed",
+      "reviewer": "independent review",
+      "note": null,
+      "artifact_path": null
+    },
+    {
+      "id": "REV-CLM-F-CELEGANS01-FALSIFIED",
+      "subject_type": "claim",
+      "subject_id": "CLM-F-CELEGANS01-FALSIFIED",
+      "experiment_id": "EXP-CELEGANS01",
+      "verdict": "independently_reviewed",
+      "reviewer": "independent review",
+      "note": null,
+      "artifact_path": null
+    },
+    {
+      "id": "REV-CLM-SHIU-GLUT-INHIB-ASSUMPTION",
+      "subject_type": "claim",
+      "subject_id": "CLM-SHIU-GLUT-INHIB-ASSUMPTION",
+      "experiment_id": null,
+      "verdict": "unreviewed",
+      "reviewer": "independent review",
+      "note": null,
+      "artifact_path": null
+    },
+    {
+      "id": "REV-CLM-SHIU-91PCT-164",
+      "subject_type": "claim",
+      "subject_id": "CLM-SHIU-91PCT-164",
+      "experiment_id": null,
+      "verdict": "independently_reviewed",
+      "reviewer": "independent review",
+      "note": null,
+      "artifact_path": null
+    },
+    {
+      "id": "REV-CLM-F-AXIS-C",
+      "subject_type": "claim",
+      "subject_id": "CLM-F-AXIS-C",
+      "experiment_id": null,
+      "verdict": "unreviewed",
+      "reviewer": "independent review",
+      "note": null,
+      "artifact_path": null
+    }
+  ],
+  "publications": [
+    {
+      "id": "10.1038/s41586-025-08790-w",
+      "doi": "10.1038/s41586-025-08790-w",
+      "url": "https://doi.org/10.1038/s41586-025-08790-w"
+    },
+    {
+      "id": "10.1016/j.cub.2026.08.040",
+      "doi": "10.1016/j.cub.2026.08.040",
+      "url": "https://doi.org/10.1016/j.cub.2026.08.040"
+    },
+    {
+      "id": "10.1126/science.abj5861",
+      "doi": "10.1126/science.abj5861",
+      "url": "https://doi.org/10.1126/science.abj5861"
+    },
+    {
+      "id": "10.1523/ENEURO.0167-24.2024",
+      "doi": "10.1523/ENEURO.0167-24.2024",
+      "url": "https://doi.org/10.1523/ENEURO.0167-24.2024"
+    },
+    {
+      "id": "10.1038/s41586-020-2907-3 (Scala et al. 2021, Nature)",
+      "doi": "10.1038/s41586-020-2907-3 (Scala et al. 2021, Nature)",
+      "url": "https://doi.org/10.1038/s41586-020-2907-3"
+    },
+    {
+      "id": "10.48324/dandi.000023/0.210914.1900 (Allen Institute for Brain Science, DANDI dataset DOI; Berg/Kalmbach et al. human L5 ET line)",
+      "doi": "10.48324/dandi.000023/0.210914.1900 (Allen Institute for Brain Science, DANDI dataset DOI; Berg/Kalmbach et al. human L5 ET line)",
+      "url": "https://doi.org/10.48324/dandi.000023/0.210914.1900"
+    },
+    {
+      "id": "10.48324/dandi.000035/0.211014.0808 (companion to Scala et al. 2021)",
+      "doi": "10.48324/dandi.000035/0.211014.0808 (companion to Scala et al. 2021)",
+      "url": "https://doi.org/10.48324/dandi.000035/0.211014.0808"
+    },
+    {
+      "id": "10.1371/journal.pcbi.1011678 / arXiv Buccino et al. (multimodalfitting); DANDI 000294",
+      "doi": "10.1371/journal.pcbi.1011678 / arXiv Buccino et al. (multimodalfitting); DANDI 000294",
+      "url": "https://doi.org/10.1371/journal.pcbi.1011678"
+    },
+    {
+      "id": "DANDI 001868 (ICMS learning, chronic S1 ephys+2P)",
+      "doi": "DANDI 001868 (ICMS learning, chronic S1 ephys+2P)",
+      "url": "https://doi.org/DANDI"
+    },
+    {
+      "id": "10.1101/2024.06.13.598909",
+      "doi": "10.1101/2024.06.13.598909",
+      "url": "https://doi.org/10.1101/2024.06.13.598909"
+    },
+    {
+      "id": "(publication: 'Temporal coding carries more stable cortical visual representations than firing rate over time' \u2014 DOI not listed on dandiset; cite dandiset 001431)",
+      "doi": "(publication: 'Temporal coding carries more stable cortical visual representations than firing rate over time' \u2014 DOI not listed on dandiset; cite dandiset 001431)",
+      "url": "https://doi.org/(publication:"
+    },
+    {
+      "id": "10.1038/s41586-019-1352-7",
+      "doi": "10.1038/s41586-019-1352-7",
+      "url": "https://doi.org/10.1038/s41586-019-1352-7"
+    },
+    {
+      "id": "shiu2024-drosophila-brain-model",
+      "doi": null,
+      "url": null
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "F1",
+      "name": "Receptor-specific signaling (sign + kinetics set by the postsynaptic receptor, not the presynaptic count)",
+      "species": "C. elegans / general",
+      "status_representation": "candidate biofidelity mechanism",
+      "identifiability": "requires receptor-expression + functional data"
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "OQ-RECEPTORSIGN-BEYOND-FIRSTHOP",
+      "text": "Does the receptor-specific-sign benefit in C. elegans survive beyond the first synaptic hop and under stronger controls?",
+      "blocking_measurement": "receptor-expression-grounded signs + multi-hop held-out eval",
+      "resolving_experiment": "EXP-WORM-RECEPTORSIGN"
+    }
+  ],
+  "contradictions": [
+    {
+      "id": 1,
+      "from_id": "CLM-WORM-BASELINE-BELOW-STIMONLY",
+      "to_id": "CLM-WORM-RECEPTORSIGN-INPROGRESS",
+      "evidence_ref": "connectome-only underperforms stim-only, yet receptor-sign (also connectome-derived) is claimed to help; tension to resolve with stronger controls"
+    }
+  ],
+  "provenance_edges": [
+    {
+      "from_type": "claim",
+      "from_id": "CLM-SYNPHYS-RECOVERY-RECON",
+      "to_type": "experiment",
+      "to_id": "EXP-CIRCUIT-RECON",
+      "relation": "evidenced_by",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-SYNPHYS-RECOVERY-RECON",
+      "to_type": "document",
+      "to_id": "experiments/EXP-CIRCUIT-RECON/BENCHMARK_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "Sec 2b RECOVERY extrapolation -> BOUNDED POSITIVE (PASSED INDEPENDENT RESULT REVIEW, GO); Sec 2a FREQUENCY -> NEGATIVE/underpowered"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-SYNPHYS-RECOVERY-RECON",
+      "to_type": "document",
+      "to_id": "experiments/EXP-CIRCUIT-RECON/DESIGN.md",
+      "relation": "cites",
+      "evidence_ref": "REV2 pre-registration (own-TM vs own-nearest-raw-measurement)"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-NEURON-RECON-INDIV-NEGATIVE",
+      "to_type": "experiment",
+      "to_id": "EXP-NEURON-RECON",
+      "relation": "evidenced_by",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-NEURON-RECON-INDIV-NEGATIVE",
+      "to_type": "document",
+      "to_id": "experiments/EXP-NEURON-RECON/CONTROL_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "Sec 5 SCOPED NEGATIVE: E1 matched mean dGamma -0.002 CI[-0.036,0.036]; E2 CI -0.009 [-0.048,0.035]; Pvalb +0.300 -> -0.034"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-NEURON-RECON-INDIV-NEGATIVE",
+      "to_type": "document",
+      "to_id": "experiments/EXP-NEURON-RECON/BENCHMARK_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "Sec 3/6 full-run aggregate +0.066 CI[0.014,0.133] 8/9 (pre-control positive, flagged for review)"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-NEURON-RECON-INDIV-NEGATIVE",
+      "to_type": "document",
+      "to_id": "experiments/EXP-NEURON-RECON/allactive/INDIV_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "all-active individual-specificity: matched +0.030 CI[-0.007,0.069] sign-p0.50 (collapse); raw +0.062 CI-sep"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE",
+      "to_type": "experiment",
+      "to_id": "EXP-CIRCUIT-RECON-MULTI",
+      "relation": "evidenced_by",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE",
+      "to_type": "document",
+      "to_id": "experiments/EXP-CIRCUIT-RECON-MULTI/BENCHMARK_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "Sec 4 HONEST VERDICT NEGATIVE/INCONCLUSIVE: beats condition-mean but fails shuffled-connectome null (47% tie/beat); Sec 2 primary table"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE",
+      "to_type": "document",
+      "to_id": "experiments/EXP-CIRCUIT-RECON-MULTI/DESIGN.md",
+      "relation": "cites",
+      "evidence_ref": "REV2 pre-registration (leave-one-prep-out primary; shuffled-connectome null decisive bar; inconclusive band +/-0.02)"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-NEURON-ALLACTIVE-RECON-CONFIRMED",
+      "to_type": "experiment",
+      "to_id": "EXP-NEURON-RECON",
+      "relation": "evidenced_by",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-NEURON-ALLACTIVE-RECON-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-NEURON-RECON/allactive/CONFIRM_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "pre-registered primary non-Htr3a +0.152 CI[+0.061,+0.263] 10/11; Htr3a secondary +0.102"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-NEURON-ALLACTIVE-RECON-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-NEURON-RECON/allactive/CONFIRM_PREREG.md",
+      "relation": "cites",
+      "evidence_ref": "frozen split + decision rule (primary=non-Htr3a, Option A, CI-separation)"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-NEURON-ALLACTIVE-RECON-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-NEURON-RECON/allactive/CONFIRM_REVIEW.md",
+      "relation": "cites",
+      "evidence_ref": "independent adversarial review GO-WITH-QUALIFICATION; all numbers re-derived"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-NEURON-ALLACTIVE-RECON-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-NEURON-RECON/allactive/REFIT_CONTROL_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "refit-matched model-class control (discovery set) SURVIVED+STRENGTHENED"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "to_type": "experiment",
+      "to_id": "EXP-LONGITUDINAL-INDIV",
+      "relation": "evidenced_by",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-LONGITUDINAL-INDIV/R2_001676_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "FULL 0.118 / SHAPE 0.073 vs null 0.037"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-LONGITUDINAL-INDIV/R2_001676_REVIEW.md",
+      "relation": "cites",
+      "evidence_ref": "robust-PD re-run SHAPE ~2x survives; g3 FAIL; EXPLORATORY-POSITIVE"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-LONGITUDINAL-INDIV/R2_CONFIRM_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "HD-shuffle control PASS; existence replicated 2 subj/6 cohorts z=16-80; magnitude fails de-novo floor -> NOT-CONFIRMED"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-LONGITUDINAL-INDIV/R2_RICHER_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "richer fingerprint: 4/6 cohorts clear pre-committed floor (vs 0/6 shape-only), 2-subject replicated, HD-driven; NOT-CONFIRMED on frozen discovery-cohort clause"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-LONGITUDINAL-INDIV/R2_RICHER_REVIEW.md",
+      "relation": "cites",
+      "evidence_ref": "governance: NOT-CONFIRMED stands (principled discovery-cohort clause); integrity clean; A0670 new-subject clean/HD-driven; route to CONFIRMED = fresh prereg new subject"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-LONGITUDINAL-INDIV/R2_FRESH_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "out-of-sample CONFIRMED on sub-A0667: 3/3 cohorts folds 2.10-2.65 at CI-lower; HD-shuffle collapse"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-LONGITUDINAL-INDIV/R2_FRESH_REVIEW.md",
+      "relation": "cites",
+      "evidence_ref": "mandatory adversarial review GO; all kill-list items clean"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-LONGITUDINAL-INDIV/R2_BROADEN_RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "5-subject within-dataset replication (2/2 new scorable subjects pass 3/3 cohorts, HD-driven)"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-LONGITUDINAL-INDIV/R2_BROADEN_REVIEW.md",
+      "relation": "cites",
+      "evidence_ref": "GO-WITH-QUAL: ceiling pre-disclosed score-blind, integrity clean; within-dataset not subject-general"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED",
+      "to_type": "experiment",
+      "to_id": "EXP-INDIV-CIRCUIT-CAUSAL",
+      "relation": "evidenced_by",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/RESULT.md",
+      "relation": "cites",
+      "evidence_ref": "own AUC 0.868 vs generic 0.658; dG+0.201; survives rate-match; 4/4 sessions"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/PREREG_INDIV_CIRCUIT.md",
+      "relation": "cites",
+      "evidence_ref": "frozen prereg (freeze-before-score)"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED",
+      "to_type": "document",
+      "to_id": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/INDREVIEW.md",
+      "relation": "cites",
+      "evidence_ref": "GO-WITH-QUAL; individual beats pop-excitability (at/below chance) + kNN CI-separated 4/4"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-WORM-RECEPTORSIGN-INPROGRESS",
+      "to_type": "experiment",
+      "to_id": "EXP-WORM-RECEPTORSIGN",
+      "relation": "evidenced_by",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-WORM-RECEPTORSIGN-INPROGRESS",
+      "to_type": "document",
+      "to_id": "docs/research/EXP-WORM-RECEPTORSIGN.md",
+      "relation": "cites",
+      "evidence_ref": "first-hop held-out eval"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-WORM-BASELINE-BELOW-STIMONLY",
+      "to_type": "experiment",
+      "to_id": "EXP-CELEGANS01",
+      "relation": "evidenced_by",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-WORM-BASELINE-BELOW-STIMONLY",
+      "to_type": "document",
+      "to_id": "docs/research/CELEGANS01_RESULTS.md",
+      "relation": "cites",
+      "evidence_ref": "held-out baseline comparison"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-F-CELEGANS01-FALSIFIED",
+      "to_type": "experiment",
+      "to_id": "EXP-CELEGANS01",
+      "relation": "evidenced_by",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-F-CELEGANS01-FALSIFIED",
+      "to_type": "document",
+      "to_id": "docs/research/CELEGANS01_RESULTS.md",
+      "relation": "cites",
+      "evidence_ref": "CELEGANS01 held-out falsification"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-SHIU-GLUT-INHIB-ASSUMPTION",
+      "to_type": "publication",
+      "to_id": "shiu2024-drosophila-brain-model",
+      "relation": "cites",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-SHIU-GLUT-INHIB-ASSUMPTION",
+      "to_type": "document",
+      "to_id": "PMC11446845",
+      "relation": "cites",
+      "evidence_ref": "Methods off=50150 (glutamate-inhibitory robustness test)"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-SHIU-91PCT-164",
+      "to_type": "publication",
+      "to_id": "shiu2024-drosophila-brain-model",
+      "relation": "cites",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-SHIU-91PCT-164",
+      "to_type": "document",
+      "to_id": "PMC11446845",
+      "relation": "cites",
+      "evidence_ref": "Results 91% of 164 stimulus-response pairs"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-F-AXIS-C",
+      "to_type": "document",
+      "to_id": "docs/research/BIO_RECONSTRUCTION_GAP.md",
+      "relation": "cites",
+      "evidence_ref": "Axis-C synthesis"
+    },
+    {
+      "from_type": "experiment",
+      "from_id": "EXP-CIRCUIT-RECON",
+      "to_type": "dataset",
+      "to_id": "ALLEN:SynPhys",
+      "relation": "uses",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "experiment",
+      "from_id": "EXP-NEURON-RECON",
+      "to_type": "dataset",
+      "to_id": "ALLEN:celltypes_allactive_confirm30",
+      "relation": "uses",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "experiment",
+      "from_id": "EXP-CIRCUIT-RECON-MULTI",
+      "to_type": "dataset",
+      "to_id": "ZENODO:23765467",
+      "relation": "uses",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "experiment",
+      "from_id": "EXP-LONGITUDINAL-INDIV",
+      "to_type": "dataset",
+      "to_id": "DANDI:001431",
+      "relation": "uses",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "experiment",
+      "from_id": "EXP-LONGITUDINAL-INDIV",
+      "to_type": "dataset",
+      "to_id": "DANDI:001676",
+      "relation": "uses",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "experiment",
+      "from_id": "EXP-INDIV-CIRCUIT-CAUSAL",
+      "to_type": "dataset",
+      "to_id": "DANDI:001868",
+      "relation": "uses",
+      "evidence_ref": null
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "MICRONS:minnie65_synapse_graph",
+      "to_type": "publication",
+      "to_id": "10.1038/s41586-025-08790-w",
+      "relation": "primary_source",
+      "evidence_ref": "https://bossdb-open-data.s3.amazonaws.com/iarpa_microns/minnie/minnie65/synapse_graph/synapses_pni_2.csv"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "DANDI:000981",
+      "to_type": "publication",
+      "to_id": "10.1016/j.cub.2026.08.040",
+      "relation": "primary_source",
+      "evidence_ref": "https://dandiarchive.org/dandiset/000981"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "ALLEN:SynPhys",
+      "to_type": "publication",
+      "to_id": "10.1126/science.abj5861",
+      "relation": "primary_source",
+      "evidence_ref": "https://www.brain-map.org/explore/connectivity/synaptic-physiology (SQLite via Allen well-known-file download index, api.brain-map.org)"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "ZENODO:23765467",
+      "to_type": "publication",
+      "to_id": "10.1523/ENEURO.0167-24.2024",
+      "relation": "primary_source",
+      "evidence_ref": "https://zenodo.org/records/23765467"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "DANDI:000008",
+      "to_type": "publication",
+      "to_id": "10.1038/s41586-020-2907-3 (Scala et al. 2021, Nature)",
+      "relation": "primary_source",
+      "evidence_ref": "https://dandiarchive.org/dandiset/000008/0.211014.0808"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "DANDI:000023",
+      "to_type": "publication",
+      "to_id": "10.48324/dandi.000023/0.210914.1900 (Allen Institute for Brain Science, DANDI dataset DOI; Berg/Kalmbach et al. human L5 ET line)",
+      "relation": "primary_source",
+      "evidence_ref": "https://dandiarchive.org/dandiset/000023/0.210914.1900"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "DANDI:000035",
+      "to_type": "publication",
+      "to_id": "10.48324/dandi.000035/0.211014.0808 (companion to Scala et al. 2021)",
+      "relation": "primary_source",
+      "evidence_ref": "https://dandiarchive.org/dandiset/000035/0.211014.0808"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "DANDI:000294",
+      "to_type": "publication",
+      "to_id": "10.1371/journal.pcbi.1011678 / arXiv Buccino et al. (multimodalfitting); DANDI 000294",
+      "relation": "primary_source",
+      "evidence_ref": "https://dandiarchive.org/dandiset/000294/0.260528.0854"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "DANDI:001868",
+      "to_type": "publication",
+      "to_id": "DANDI 001868 (ICMS learning, chronic S1 ephys+2P)",
+      "relation": "primary_source",
+      "evidence_ref": "https://dandiarchive.org/dandiset/001868"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "DANDI:001676",
+      "to_type": "publication",
+      "to_id": "10.1101/2024.06.13.598909",
+      "relation": "primary_source",
+      "evidence_ref": "https://dandiarchive.org/dandiset/001676/0.251205.2137"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "DANDI:001431",
+      "to_type": "publication",
+      "to_id": "(publication: 'Temporal coding carries more stable cortical visual representations than firing rate over time' \u2014 DOI not listed on dandiset; cite dandiset 001431)",
+      "relation": "primary_source",
+      "evidence_ref": "https://dandiarchive.org/dandiset/001431"
+    },
+    {
+      "from_type": "dataset",
+      "from_id": "connectome:Cook2019",
+      "to_type": "publication",
+      "to_id": "10.1038/s41586-019-1352-7",
+      "relation": "primary_source",
+      "evidence_ref": "wormwiring"
+    },
+    {
+      "from_type": "claim",
+      "from_id": "CLM-WORM-BASELINE-BELOW-STIMONLY",
+      "to_type": "claim",
+      "to_id": "CLM-WORM-RECEPTORSIGN-INPROGRESS",
+      "relation": "contradicts",
+      "evidence_ref": "connectome-only underperforms stim-only, yet receptor-sign (also connectome-derived) is claimed to help; tension to resolve with stronger controls"
+    }
+  ],
+  "counts": {
+    "claims": 12,
+    "datasets": 16,
+    "experiments": 7,
+    "reviews": 12,
+    "publications": 13,
+    "mechanisms": 1,
+    "open_questions": 1,
+    "contradictions": 1,
+    "provenance_edges": 59
+  }
+}

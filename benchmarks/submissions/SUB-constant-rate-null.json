@@ -1,0 +1,80 @@
+{
+  "manifest_version": "1.0.0",
+  "submission_id": "SUB-constant-rate-null-20261129",
+  "benchmark_id": "OBRI-BENCH-001",
+  "model": {
+    "name": "ConstantRateModel (external rate-only null)",
+    "architecture": "rate-only-null",
+    "training_method": "mean-rate estimate from fit-epoch spike counts; emits a regular train at that rate, ignoring the stimulus waveform",
+    "entry_point": "benchmarks/toolkit/examples/constant_rate_model.py",
+    "deps": {"numpy": "2.5.5"}
+  },
+  "scope_statement": "A deliberately weak rate-only negative control written from OUTSIDE the toolkit, scored through the same architecture-neutral interface. Held-out Noise-2 timing agreement only; no reconstruction, emulation, identity, or consciousness claim; fidelity does not imply mechanism.",
+  "leakage_declaration": {
+    "held_out_targets_read": false,
+    "note": "Predicts from the held-out STIMULUS only (in fact ignores the waveform and emits a constant-rate train); never reads the held-out response."
+  },
+  "verification": {
+    "status": "self-reported",
+    "synthetic": false,
+    "data_present": true
+  },
+  "result_record": {
+    "record_version": "1.0.0",
+    "benchmark": {
+      "id": "OBRI-BENCH-001",
+      "version": "build-ready",
+      "metric": "held-out Noise-2 gamma coincidence (Jolivet-Kistler, delta=3 ms), reported as Delta = Gamma_model - Gamma_within-type-template"
+    },
+    "dataset": {
+      "provider": "ALLEN",
+      "dataset": "Allen Cell Types all-active (30-cell corpus)",
+      "version": "Split-C (frozen epoch [10,21]s; score dt ~0.1 ms; seed 20261127)",
+      "redistribution": "reference-only (Allen ToU)"
+    },
+    "model": {
+      "name": "ConstantRateModel (external rate-only null)",
+      "architecture": "rate-only-null",
+      "training_method": "mean-rate estimate from fit-epoch spike counts",
+      "version": "use-test-1"
+    },
+    "metrics": {
+      "fidelity": {
+        "mean_delta_vs_template": -0.05,
+        "delta_ci95": null,
+        "ci_separated_from_zero": null,
+        "mean_gamma": null,
+        "frac_of_ceiling": null,
+        "n_cells": 1,
+        "n_above_mde": null,
+        "note": "A correct NEGATIVE: a rate-only null scores BELOW the within-type template, exactly as designed. Proves architecture-neutrality end-to-end (external model, same frozen scorer) rather than a competitive result. Aggregate Gamma left null rather than fabricated."
+      },
+      "efficiency": {
+        "param_count": 1,
+        "predict_latency_ms_per_sweep": null,
+        "fit_wall_s": null,
+        "peak_rss_mb": null,
+        "note": "One learned parameter (mean rate). Latency/memory not instrumented in the use-test run."
+      }
+    },
+    "environment": {
+      "hardware": "CPU-only; x86_64; 4 cores",
+      "python": "3.12.3",
+      "key_deps": {"numpy": "2.5.5", "scipy": "1.18.1"},
+      "runtime_s": null,
+      "seeds": [20261127]
+    },
+    "provenance": {
+      "git_sha": "d20cec4caf372334299dc9fc6b8a13ca6dd8208a",
+      "git_dirty": false,
+      "toolkit": "benchmarks/toolkit",
+      "scorer": "benchmarks/obri-bench-001/evaluate.py (frozen)"
+    },
+    "verification": {
+      "status": "self-reported",
+      "data_present": true,
+      "synthetic": false,
+      "note": "Genuine self-reported number from the fresh-agent use test (AGENT_USE_TEST.md step 3). self-reported != verified."
+    }
+  }
+}

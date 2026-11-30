@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Challenges — Voyager Bench</title>
+<meta name="robots" content="index, follow">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="canonical" href="https://voyager-bench.pages.dev/challenges.html">
+</head>
+<body data-page="challenges">
+<header class="site"><div class="wrap">
+  <div class="brand"><span class="v">Voyager</span> Bench</div>
+  <nav class="main">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="challenges.html" data-nav="challenges">Challenges</a>
+    <a href="leaderboard.html" data-nav="leaderboard">Leaderboard</a>
+    <a href="datasets.html" data-nav="datasets">Datasets</a>
+    <a href="submit.html" data-nav="submit">Submit</a>
+    <a href="research.html" data-nav="research">Research</a>
+    <a href="docs.html" data-nav="docs">Docs</a>
+  </nav>
+</div></header>
+<div class="banner"><div class="wrap">Pre-release preview &middot; maturity labels are honest; flagged positives are <strong>not</strong> confirmed</div></div>
+
+<main class="wrap">
+  <section>
+    <h2>Challenges</h2>
+    <p class="muted">Four scientific benchmarks (predict biology) and five agent benchmarks (exercise the platform). Each card states the task, the frozen metric, the bar, the reference result, headroom, data provenance, and an honest scope block. Maturity is labelled per the registry — <strong>flagged-positive</strong> benches are build-ready but their headline is unconfirmed and pending mandatory independent review; <strong>null-benchmark</strong> means the leak-free attainable ceiling is ~null (a falsification challenge).</p>
+    <div class="filters" id="filters">
+      <button data-filter="all" class="active">All</button>
+      <button data-filter="scientific">Scientific</button>
+      <button data-filter="agent">Agent</button>
+      <button data-filter="flagship-ready">Flagship</button>
+      <button data-filter="build-ready">Build-ready</button>
+      <button data-filter="flagged-positive">Flagged positive</button>
+      <button data-filter="null-benchmark">Null / falsification</button>
+    </div>
+    <div class="grid cols-2" id="challenge-cards"><p class="muted">Loading from version-controlled records…</p></div>
+  </section>
+</main>
+
+<footer class="site"><div class="wrap">
+  Voyager Bench — pre-release preview. Cards render from <code>data/challenges.json</code>. No benchmark is presented as confirmed beyond its committed scope.
+</div></footer>
+
+<script src="data/records.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

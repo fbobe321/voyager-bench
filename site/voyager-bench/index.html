@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voyager Bench — Open Benchmarks for Biological Neural Response Prediction</title>
+<meta name="description" content="Open benchmarks for biological neural response prediction: train on real neural recordings, predict held-out biological responses, and compete against reproducible baselines, each scored against the data's own reliability ceiling.">
+<meta name="robots" content="index, follow">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="canonical" href="https://voyager-bench.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Voyager Bench — Open Benchmarks for Biological Neural Response Prediction">
+<meta property="og:description" content="Open benchmarks for biological neural response prediction. Train on real neural recordings, predict held-out biological responses, compete against reproducible baselines. Architecture-neutral, provenance-first.">
+<meta property="og:url" content="https://voyager-bench.pages.dev/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Voyager Bench","url":"https://voyager-bench.pages.dev/","description":"Open benchmarks for biological neural response prediction: train on real neural recordings, predict held-out biological responses, and compete against reproducible baselines. Architecture-neutral, provenance-first, fidelity reported separately from efficiency. Part of the Project V research program toward the long-term goal of biological neural reconstruction.","keywords":"biological neural response prediction, held-out neuron prediction, computational neuroscience benchmark, spiking neural network evaluation, neural reconstruction research goal, brain emulation benchmark","about":[{"@type":"Thing","name":"Computational neuroscience"},{"@type":"Thing","name":"Neural response prediction"},{"@type":"Thing","name":"Biological neuron modeling"}]}
+</script>
+</head>
+<body data-page="home">
+<header class="site"><div class="wrap">
+  <div class="brand"><span class="v">Voyager</span> Bench</div>
+  <nav class="main">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="challenges.html" data-nav="challenges">Challenges</a>
+    <a href="leaderboard.html" data-nav="leaderboard">Leaderboard</a>
+    <a href="datasets.html" data-nav="datasets">Datasets</a>
+    <a href="submit.html" data-nav="submit">Submit</a>
+    <a href="research.html" data-nav="research">Research</a>
+    <a href="docs.html" data-nav="docs">Docs</a>
+  </nav>
+</div></header>
+<div class="banner"><div class="wrap">Pre-release preview &middot; working title (<strong>Voyager</strong>) &middot; real version-controlled results, no invented numbers &middot; datasets referenced, not re-hosted</div></div>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Voyager Bench — Open Benchmarks for Biological Neural Response Prediction</h1>
+    <p class="lead" style="font-size:1.35rem;font-weight:600;line-height:1.3;margin:.3rem 0 .6rem"><strong>Can your model predict how a real biological neuron responds to an input it has never seen?</strong></p>
+    <p class="tag">Train on real neural recordings · predict held-out biological responses · compete against reproducible baselines. Every benchmark scores held-out prediction against a reliability ceiling, reports fidelity separately from efficiency, and is honestly scoped. Architecture-neutral, provenance-first — built toward Project V's long-term question of biological neural reconstruction.</p>
+    <div class="cta">
+      <a class="btn primary" href="challenges.html">Browse challenges</a>
+      <a class="btn" href="leaderboard.html">Flagship leaderboard</a>
+      <a class="btn" href="submit.html">How to submit</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="notice"><strong><a href="docs.html#honesty">Scientific honesty</a>:</strong> a benchmark score measures held-out input→output agreement on recorded data — it is <strong>not</strong> a claim of biological reconstruction, identity, continuity, or consciousness. Negatives and unconfirmed (flagged) positives are reported as prominently as wins.</div>
+  </section>
+
+  <section>
+    <h2>At a glance</h2>
+    <div class="grid cols-3" id="home-counts">
+      <div class="card"><h3>4</h3><p class="muted small">scientific benchmarks</p></div>
+      <div class="card"><h3>5</h3><p class="muted small">agent benchmarks</p></div>
+      <div class="card"><h3>1</h3><p class="muted small">flagship with a live leaderboard</p></div>
+      <div class="card"><h3>$0</h3><p class="muted small">hosting cost (static site)</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What makes a Voyager benchmark</h2>
+    <div class="grid cols-2">
+      <div class="panel"><h3>Held-out biological prediction</h3><p class="small muted">Models predict responses withheld from fitting — never training-set fit. The target is unseen measured data.</p></div>
+      <div class="panel"><h3>Measured against a reliability ceiling</h3><p class="small muted">Scores are interpreted against the per-cell / per-unit reliability of the data itself, so a benchmark is never "maxed" by cell-type regularity alone.</p></div>
+      <div class="panel"><h3>Fidelity ≠ efficiency</h3><p class="small muted">Prediction quality and resource cost are kept in separate record fields and never collapsed into one number.</p></div>
+      <div class="panel"><h3>Honest scope, negatives included</h3><p class="small muted">Scoped negatives and flagged/unconfirmed positives are carried as prominently as confirmed wins — they define the open headroom rather than hide it.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The flagship</h2>
+    <div class="panel">
+      <div class="meta-row" style="margin-bottom:8px"><span class="badge flagship">FLAGSHIP</span> <span class="badge ver">build-ready</span></div>
+      <h3 style="margin-top:0">Voyager Bench 001 — Biological Neural Response Prediction</h3>
+      <p class="small muted">Single-neuron somatic electrophysiology (ephys) from real Allen Cell Types data. Inputs = injected current waveforms; target = the neuron's held-out spike train (spike timing withheld from fitting), scored by the frozen Jolivet–Kistler Gamma (Γ, Δ=3 ms) against a within-type template and gated on the per-cell reliability ceiling. <strong>Γ (gamma) measures spike-timing agreement: 1.0 ≈ the neuron's own trial-to-trial repeatability (the ceiling), 0 ≈ chance.</strong> The within-type template (Γ=0.1173) is the bar to beat; our reference adaptive-exponential integrate-and-fire (AdEx) model reaches Γ=0.1832 (0.39× the ceiling) — strong headroom remains.</p>
+      <figure style="margin:14px 0">
+        <img src="assets/figures/fig2_bench001_measured_vs_reference.png" alt="Voyager Bench 001 held-out spike-timing fidelity (Gamma): within-type template bar vs own-fit AdEx and GLM baselines, against the per-cell reliability ceiling." loading="lazy" style="max-width:100%;height:auto;border:1px solid var(--line,#ddd);border-radius:6px">
+        <figcaption class="small muted" style="margin-top:6px">Flagship 001 baselines on real Allen data — held-out spike-timing fidelity vs the reliability ceiling. The template is the bar to beat; real headroom remains.</figcaption>
+      </figure>
+      <a class="btn" href="leaderboard.html">See the leaderboard →</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Quickstart — flagship 001</h2>
+    <div class="panel">
+      <div class="kv small">
+        <dt>Input</dt><dd>the neuron's own fit epoch + an injected current waveform (pA)</dd>
+        <dt>Target</dt><dd>the held-out spike train (Noise-2 spike timing; never shown to the model)</dd>
+        <dt>Score</dt><dd>frozen Jolivet–Kistler Gamma (Γ, Δ=3 ms) vs the within-type template, reliability-ceiling gated</dd>
+      </div>
+      <p class="small" style="margin:10px 0 4px">Run it locally against the frozen scorer:</p>
+      <pre class="panel small mono">voyager-bench evaluate OBRI-BENCH-001 --model your_model.py</pre>
+      <p class="small muted">Your model implements the architecture-neutral <code>NeuralModel</code> adapter (or a module-level <code>build()</code>); any class — biophysical ODE, GLM, recurrent NN — is scored through the identical frozen path. Reproducing the flagship baselines needs the CPU-only, NEURON-pinned venv; the agent benchmarks and <code>list</code> / <code>inspect</code> run stdlib-only. See <a href="submit.html">Submit</a> and <a href="docs.html">Docs</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site"><div class="wrap">
+  Voyager Bench &middot; v0.1 preview &middot; commit dce8402 &middot; generated 2026-11-29. Static files only; no analytics, no trackers, no external data calls.
+  <br>Flagship data: Allen Cell Types (Allen Institute — Terms of Use; referenced, not re-hosted). Other datasets CC-BY / CC0 where applicable, linked at their origin repositories.
+</div></footer>
+
+<script src="data/records.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

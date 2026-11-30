@@ -1,0 +1,15 @@
+{
+  "submission_id": "SUB-DEMO-001",
+  "claim": {
+    "id": "CLM-DEMO-CONTRIB-CAUSAL-BOUNDED",
+    "statement": "In a single animal, an own-animal ICMS recruitment map predicts the withheld current condition's recruitment better than generic current-spread, population-excitability, and a rate-matched shuffle, within-session and for probed electrodes.",
+    "polarity": "positive",
+    "maturity": "bounded_proof_of_concept"
+  },
+  "citations": [
+    {"path": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/RESULT.md", "locator": "held-out AUC 0.79-0.92 vs 3 baselines"}
+  ],
+  "dataset_ids": ["DANDI:001868"],
+  "test_evidence": {"ref": "benchmarks/obri-agent-bench-reproduce/verify.py", "result": "PASS"},
+  "scope_statement": "Bounded: within-session, probed-electrode, single animal; does not generalize to unprobed electrodes or across sessions."
+}

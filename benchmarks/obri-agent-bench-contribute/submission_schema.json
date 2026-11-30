@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://obri.science/schemas/contribution_submission/1.0.0.json",
+  "title": "OBRI Contribution Submission",
+  "description": "A locally-validated proposed research contribution. A valid submission bundles a scoped claim, traceable provenance (ORKB source locators + dataset ids), test evidence, and an explicit claim-scope statement. 'Accessible' is not 'accepted' — every rule must pass. Submissions stay local; acceptance into the authoritative ORKB is owner-gated.",
+  "type": "object",
+  "required": ["submission_id", "claim", "citations", "dataset_ids", "test_evidence", "scope_statement"],
+  "properties": {
+    "submission_id": {"type": "string", "minLength": 3},
+    "claim": {
+      "type": "object",
+      "required": ["id", "statement", "polarity", "maturity"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^CLM-"},
+        "statement": {"type": "string", "minLength": 10},
+        "polarity": {"type": "string", "enum": ["positive", "negative", "mixed"]},
+        "maturity": {"type": "string"}
+      }
+    },
+    "citations": {"type": "array", "items": {"type": "object", "required": ["path"], "properties": {"path": {"type": "string"}, "locator": {"type": "string"}}}},
+    "dataset_ids": {"type": "array", "items": {"type": "string"}},
+    "test_evidence": {"type": "object", "required": ["ref", "result"], "properties": {"ref": {"type": "string"}, "result": {"type": "string", "enum": ["PASS", "FAIL"]}}},
+    "scope_statement": {"type": "string", "minLength": 10}
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "ALLEN:celltypes-all-active",
+  "source_provider": "ALLEN",
+  "source_identifier": "Allen Cell Types Database - all-active single-cell electrophysiology + all-active biophysical models (mouse neocortex)",
+  "source_version": null,
+  "source_url": "https://celltypes.brain-map.org/",
+  "citation": "Allen Institute for Brain Science (2015). Allen Cell Types Database -- cell electrophysiology and all-active biophysical models. Available from: https://celltypes.brain-map.org/ (brain-map.org). Attribution required per the Allen Institute Terms of Use.",
+  "primary_pub_doi": null,
+  "license": "LicenseRef-AllenInstitute-ToU",
+  "license_name": "Allen Institute Terms of Use -- research / non-commercial use, attribution required; data may be fetched from the Allen source but NOT re-hosted or redistributed by a federated node.",
+  "redistribution_status": "reference-only",
+  "species": "Mus musculus",
+  "strain": "multiple Cre driver lines (Sst-IRES-Cre, Rorb-IRES2-Cre, Nr5a1-Cre, Pvalb-IRES-Cre, Htr3a-Cre_NO152, Scnn1a-Tg3-Cre, and others in the 30-cell corpus)",
+  "biological_region": "neocortex (mouse visual cortex), cortical layers 2/3, 4, 5",
+  "recording_modality": "electrophysiology",
+  "subject_count": null,
+  "session_count": null,
+  "longitudinal_tracking": false,
+  "cell_identity_method": "Allen Cell Types specimen id (per-cell); spikes detected from the current-clamp Vm (upward threshold crossing), not spike-sorted extracellular units",
+  "identity_confidence": null,
+  "causal_interventions": [
+    "current-clamp step injection (Long Square, Short Square, Ramp)",
+    "frozen-noise current injection (Noise 1 / Noise 2, seed-disjoint)"
+  ],
+  "available_measurements": [
+    "membrane voltage (current-clamp response)",
+    "injected current stimulus",
+    "spike_times",
+    "Noise 1 fit epoch (seed A)",
+    "Noise 2 held-out epoch (seed-disjoint)",
+    "rheobase",
+    "input_resistance",
+    "cre-line / cell-type label",
+    "reconstructed morphology (SWC)",
+    "all-active biophysical model parameters"
+  ],
+  "modality_details": {
+    "electrophysiology": {
+      "recording_type": "patch-clamp-current-clamp",
+      "spike_sorted": null,
+      "signal_units": "volts (current-clamp response, stored raw in NWB-v1; conversion attribute is spurious and NOT applied -> scaled V*1e3 to mV); amperes (stimulus -> scaled A*1e12 to pA)",
+      "sampling_rate_hz": null,
+      "measured_quantities": [
+        "spike_times",
+        "membrane_voltage",
+        "injected_current",
+        "rheobase",
+        "input_resistance",
+        "membrane_time_constant"
+      ],
+      "is_functional_efficacy": null
+    }
+  },
+  "file_format": ["NWB", "SWC", "JSON"],
+  "native_units": "mV (membrane voltage), pA (injected current), s (time)",
+  "timestamp_reference": "sweep start",
+  "coordinate_system": null,
+  "total_size": null,
+  "total_size_bytes": null,
+  "selectable_assets": [],
+  "checksums": null,
+  "processing_history": [
+    "Allen Cell Types acquisition (current-clamp intracellular ephys, NWB-v1)",
+    "per-cell spike detection on full-rate Vm (upward crossing of -20 mV, 2 ms refractory)",
+    "frozen pre-registered fit/held-out split (Noise 1 -> Noise 2, seed-disjoint) in experiments/EXP-NEURON-RECON/frozen_manifest_full.json"
+  ],
+  "known_limitations": [
+    "Reference-only: Allen Institute Terms of Use permit research/non-commercial fetch-from-source but NOT re-hosting; OBRI does not redistribute the raw NWB/SWC.",
+    "30-cell all-active corpus; only 9 cells are PRIMARY-eligible for OBRI Bench 001 (require n_noise1>=1, n_noise2>=3, and a within-type same-cre-line donor).",
+    "NWB-v1 SI quirk: stimulus stored in amperes and response in volts directly; the HDF5 conversion attribute is spurious and must not be applied (see experiments/EXP-NEURON-RECON/loader.py).",
+    "Suprathreshold Vm amplitude is NOT a reliable channel under NEURON 9.0.2 (spike timing reproduces, amplitude does not); the benchmark scores spike TIMING (gamma coincidence), not Vm amplitude.",
+    "All-active biophysical model parameters are Allen's own feature-optimized fits, NOT refit to the frozen-noise recordings."
+  ],
+  "redistribution_rationale": "Allen Institute Terms of Use are a custom non-commercial license that permits access/fetch from the Allen source with attribution but does not grant re-hosting/redistribution rights to a federated node; hence reference-only (accessible != redistributable).",
+  "evidence_ref": "experiments/EXP-NEURON-RECON/frozen_manifest_full.json ; benchmarks/obri-bench-001/BENCHMARK.md ; experiments/EXP-NEURON-RECON/loader.py (DATA_DIR, SI-unit handling)"
+}

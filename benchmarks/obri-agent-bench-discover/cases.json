@@ -1,0 +1,100 @@
+{
+  "benchmark_id": "OBRI-AGENT-BENCH-DISCOVER",
+  "cases_version": "1.1.0",
+  "frozen": "2026-11-28",
+  "note": "Discover-the-right-dataset agent benchmark. Each case states a research NEED by scientific PURPOSE/DESIGN, with uniquely-identifying dataset vocabulary deliberately stripped so retrieval alone is insufficient. Several cases have a CLOSE DISTRACTOR in the catalog (stimulus vs spontaneous, measured-efficacy vs anatomy-only, optical vs electrode, raw vs fitted, species). A keyword-overlap baseline scores top1=0.545 / recall@3=0.909 here \u2014 real headroom for a reasoning agent. Gold + hidden rationale frozen.",
+  "public_fields": [
+    "id",
+    "question"
+  ],
+  "cases": [
+    {
+      "id": "DISC-1",
+      "question": "I want to test whether individual cells keep a stable response identity over about a month. I need optical recordings of the same identified cells followed across many sessions, where each cell's graded response profile to the animal's current heading can serve as a fingerprint.",
+      "gold_dataset_ids": [
+        "DANDI:001676"
+      ],
+      "rationale": "Same-cell cross-session registration + graded dF/F + head-direction tuning = the four identity-persistence ingredients in calcium imaging. Close distractor: 001431 (also tracks cells across days but ephys/visual-tuning)."
+    },
+    {
+      "id": "DISC-2",
+      "question": "I already have an identity-persistence result from optical imaging and want to check it in a completely different recording method and a different response variable: electrode recordings where the same units are followed day to day and each has a graded response profile to visual gratings.",
+      "gold_dataset_ids": [
+        "DANDI:001431"
+      ],
+      "rationale": "Ephys + cross-day same-neuron tracking + orientation tuning = the cross-modality analog. Close distractor: 001676 (the original calcium version)."
+    },
+    {
+      "id": "DISC-3",
+      "question": "In one animal, I want to predict the activation pattern evoked by an electrical input setting that I deliberately hold out during fitting, using cells followed in that same animal throughout a training period.",
+      "gold_dataset_ids": [
+        "DANDI:001868"
+      ],
+      "rationale": "Same-animal, ROIs matched across sessions, per-ROI activation to microstimulation current conditions = the causal held-out circuit-prediction setup."
+    },
+    {
+      "id": "DISC-4",
+      "question": "I want to know whether knowing how strongly one cell actually drives another \u2014 the measured drive strength and its trial-to-trial dynamics \u2014 reconstructs circuit behavior better than knowing only which cells are connected.",
+      "gold_dataset_ids": [
+        "ALLEN:SynPhys"
+      ],
+      "rationale": "Measured per-connection efficacy + short-term plasticity = ground-truth functional weights. Close distractor: MICRONS synapse graph (anatomy only, NO efficacy)."
+    },
+    {
+      "id": "DISC-5",
+      "question": "I need only a large map of which neurons physically contact which, with contact sizes, for a purely structural graph analysis. No activity, no drive strengths.",
+      "gold_dataset_ids": [
+        "MICRONS:minnie65_synapse_graph"
+      ],
+      "rationale": "EM synapse graph, structural only. Close distractor: SynPhys (functional, not anatomy)."
+    },
+    {
+      "id": "DISC-6",
+      "question": "I want an off-the-shelf curated handful of cells that already come with detailed compartmental model fits and standardized fluctuating-input protocols, so I can score predicted-vs-held-out responses immediately.",
+      "gold_dataset_ids": [
+        "ALLEN:celltypes_allactive_confirm30"
+      ],
+      "rationale": "Ships Allen all-active fits + frozen noise protocols + reliability filter. Close distractor: 000294 (raw multimodal data used to fit such models, but NOT the shipped fits/curated set)."
+    },
+    {
+      "id": "DISC-7",
+      "question": "I need the underlying raw simultaneous inside-cell and outside-cell recordings that such compartmental fits are derived FROM \u2014 the source signals, not any fitted parameters.",
+      "gold_dataset_ids": [
+        "DANDI:000294"
+      ],
+      "rationale": "Raw simultaneous intracellular + HD-MEA; explicitly the source data, not the fits. Close distractor: confirm30 (the curated+fitted version)."
+    },
+    {
+      "id": "DISC-8",
+      "question": "I want to extend a rodent single-cell modeling corpus to a second species' cells to test whether the approach carries over, with molecular labels available per cell.",
+      "gold_dataset_ids": [
+        "DANDI:000023"
+      ],
+      "rationale": "Human individual-neuron current-clamp + patch-seq identity. Close distractors: 000008/000035 (mouse)."
+    },
+    {
+      "id": "DISC-9",
+      "question": "I want brain-wide activity of a tiny animal where every cell is named, and crucially the recording must include an actively delivered external cue during acquisition rather than resting activity.",
+      "gold_dataset_ids": [
+        "DANDI:000981"
+      ],
+      "rationale": "Whole-brain calcium + NeuroPAL identity + chemosensory stimulus. CLOSE DISTRACTOR: 000692 (same organism, identified cells, but SPONTANEOUS \u2014 no stimulus). This case tests reading the stimulus-vs-spontaneous distinction."
+    },
+    {
+      "id": "DISC-10",
+      "question": "I want to study the coordinated multi-cell output of a tiny rhythmic circuit whose connectivity is already textbook-known, in order to ask whether that known connectivity alone explains the coordinated output.",
+      "gold_dataset_ids": [
+        "ZENODO:23765467"
+      ],
+      "rationale": "Measured multi-neuron pyloric rhythm + known population connectome = the connectome-sufficiency testbed."
+    },
+    {
+      "id": "DISC-11",
+      "question": "I need intrinsic-excitability recordings taken at a warm, body-like temperature with molecular cell-type labels, to serve as a quality-matched counterpart to standard room-temperature recordings.",
+      "gold_dataset_ids": [
+        "DANDI:000035"
+      ],
+      "rationale": "Near-physiological-temperature current-clamp + transcriptomic identity. Close distractors: 000008 (room-temp patch-seq companion)."
+    }
+  ]
+}

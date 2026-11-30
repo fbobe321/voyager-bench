@@ -1,0 +1,41 @@
+{
+  "benchmark_id": "OBRI-BENCH-002",
+  "kind": "frozen-protocol (identity-matching; metadata only, NO raw data, NO measurements)",
+  "protocol": {
+    "benchmark_id": "OBRI-BENCH-002",
+    "task": "re-identify individual neurons across sessions by PD-removed HD tuning SHAPE",
+    "dataset": "DANDI:001676",
+    "held_out_direction": "predict-later-session-from-earlier (all ordered session pairs per cohort)",
+    "identity_label": "CellReg scratch/'Cell registration' global-ROI x session table (LABEL only, never a feature); cross-session reliability excluded as leakage",
+    "reliability_gate": "per-session tuning MVL >= 0.2 (label-free)",
+    "fingerprint": "per-cell HD tuning = dF/F binned by continuous head-direction (120 bins, circular smoothing sigma=1.5), PD-removed by circular-mean (von Mises mu) alignment, z-scored SHAPE",
+    "matched_distractor_band_deg": 45,
+    "matched_distractor_rule": "candidate set = cells with |PD_query - PD_ref| <= 45 deg; true match always a candidate (hard distractor; PD held ~constant so only residual SHAPE can discriminate)",
+    "null": "within-band shuffled-identity permutation null (nperm)",
+    "artifact_control": "HD-shuffle: fingerprint recomputed from dF/F binned by circularly time-shifted head-direction (breaks dF/F<->HD binding); identity must collapse toward chance",
+    "gate_A": "obs top-1 > null_mean + 5 * null_SD",
+    "gate_B": "bootstrap-95%-CI lower bound >= 1.5 * within-band chance",
+    "min_sessions_per_cohort": 8,
+    "metric_source": "experiments/EXP-LONGITUDINAL-INDIV/confirm_676.py :: score() (reused verbatim; not re-derived)",
+    "freeze_confirm": "a071dc1",
+    "freeze_broaden": "ccd1950"
+  },
+  "target_set": {
+    "confirm_variant_subjects": [
+      "sub-A0642",
+      "sub-A0670"
+    ],
+    "broaden_variant_subjects": [
+      "sub-A0668",
+      "sub-A0662"
+    ],
+    "structurally_unscoreable_7session_subjects": [
+      "sub-A0683",
+      "sub-A0682",
+      "sub-A0678"
+    ],
+    "scoreable_rule": "cohort admitted only if CellReg shape[1] (#sessions) >= 8; disclosed dataset ceiling, not a signal failure"
+  },
+  "content_sha256": "dfa288c1946dcec431eeae7999b86e2423080f6e6267d5d8b55e31edb5a0707a",
+  "content_sha256_desc": "sha256 over the sorted JSON of {protocol, target_set}; freezes the held-out protocol + target set so the pre-registration is verifiable without committing data"
+}

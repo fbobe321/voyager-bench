@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://voyager-bench.pages.dev/sitemap.xml

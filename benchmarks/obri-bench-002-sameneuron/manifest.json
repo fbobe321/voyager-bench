@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "DANDI:001676",
+  "source_provider": "DANDI",
+  "source_identifier": "001676 (version 0.251205.2137)",
+  "source_version": "0.251205.2137",
+  "source_url": "https://dandiarchive.org/dandiset/001676/0.251205.2137",
+  "citation": "Peyrache Lab. Months-long stability of the head-direction system (chronic 1-photon miniscope calcium imaging, freely-moving mouse). DANDI:001676, version 0.251205.2137. License CC-BY-4.0. Dataset paper: doi:10.1101/2024.06.13.598909.",
+  "primary_pub_doi": "10.1101/2024.06.13.598909",
+  "license": "CC-BY-4.0",
+  "license_name": "Creative Commons Attribution 4.0 International (CC-BY-4.0): redistribution permitted with attribution; OBRI nonetheless fetches-not-rehosts (raw NWB gitignored).",
+  "redistribution_status": "redistribution-permitted",
+  "redistribution_rationale": "CC-BY-4.0 permits redistribution with attribution; data nonetheless NOT re-hosted by OBRI (fetched from the DANDI API on demand, gitignored).",
+  "species": "Mus musculus",
+  "strain": "C57BL/6J",
+  "biological_region": "anterodorsal thalamus (ADn), head-direction cells",
+  "recording_modality": "calcium-imaging",
+  "subject_count": 14,
+  "session_count": null,
+  "longitudinal_tracking": true,
+  "cell_identity_method": "CellReg cross-session registration (scratch/'Cell registration' global-ROI x session table; value = per-session local ROI id, -1 = absent) used as a cross-session identity LABEL only, never a feature",
+  "identity_confidence": null,
+  "causal_interventions": [],
+  "available_measurements": [
+    "ROI_dFF (graded dF/F, timepoints x ROIs)",
+    "raw fluorescence F",
+    "continuous head-direction (0-2pi)",
+    "position",
+    "pre-computed per-ROI head-direction tuning_curves (120 bins)",
+    "CellReg cross-session registration table + registration scores"
+  ],
+  "modality_details": {
+    "calcium_imaging": {
+      "fluorescence_indicator": null,
+      "photon": "miniscope-1-photon",
+      "signal_type": "dF/F",
+      "signal_units": "dF/F (graded, float64)",
+      "sampling_rate_hz": null,
+      "measured_quantities": [
+        "per-ROI dF/F time series",
+        "head-direction tuning curve (computed per-cell, dF/F binned by continuous HD)"
+      ],
+      "is_functional_efficacy": false
+    }
+  },
+  "file_format": ["NWB"],
+  "native_units": "dF/F (graded calcium), radians (head-direction), s (time)",
+  "timestamp_reference": "session acquisition clock",
+  "coordinate_system": "per-ROI image_mask within miniscope FOV",
+  "total_size": "representative longitudinal subject subset (sub-A0642 ~8.1 GB) fetched; full dandiset 406 assets / ~50.9 GB NOT downloaded; CC-BY, fetched not re-hosted",
+  "total_size_bytes": null,
+  "selectable_assets": [],
+  "checksums": {"algorithm": "sha256", "values": null},
+  "processing_history": [
+    "chronic 1-photon miniscope acquisition (freely-moving HD navigation, ~20 sessions/subject over ~4 weeks)",
+    "per-ROI dF/F extraction; CellReg cross-session registration",
+    "OBRI: per-cell HD tuning fingerprint = dF/F binned by continuous head-direction (120 bins, circular smoothing), PD-removed (von Mises mu aligned) z-scored SHAPE; frozen identity protocol (benchmarks/obri-bench-002-sameneuron/split.json)"
+  ],
+  "known_limitations": [
+    "Single modality/region: 1-photon miniscope calcium, anterodorsal-thalamus head-direction cells; not spikes.",
+    "Measures tuning-fingerprint IDENTITY PERSISTENCE (a necessary condition for individual reconstruction), NOT reconstruction, NOT identity/consciousness.",
+    "Matched-distractor control is mandatory: candidates are PD-matched (+/-45 deg) and the fingerprint is PD-removed SHAPE; unmatched distractors inflate the score.",
+    "Within-dataset signal replicates and is HD-driven (HD-shuffle control collapses it), but the shape-only CONFIRM variant is gate-B sub-threshold; promotion of the confirmed claim remains review-gated.",
+    "Cross-dataset generality (DANDI:001431, ephys/V1/orientation) is PARTIAL / rate-carried: rate-normalized SHAPE FAILS gate B under rate-matched distractors -- NOT confirmed.",
+    "CellReg cross-session tracking is the dataset authors' claim; this re-identification partially co-tests it (co-dependence disclosed)."
+  ],
+  "evidence_ref": "experiments/EXP-LONGITUDINAL-INDIV/R2_CONFIRM_RESULT.md ; experiments/EXP-LONGITUDINAL-INDIV/R2_BROADEN_RESULT.md ; experiments/EXP-LONGITUDINAL-INDIV/R2_CROSSDATASET_RESULT.md ; benchmarks/obri-bench-002-sameneuron/BENCHMARK.md"
+}

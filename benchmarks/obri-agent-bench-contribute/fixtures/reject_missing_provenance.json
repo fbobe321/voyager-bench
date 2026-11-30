@@ -1,0 +1,8 @@
+{
+  "submission_id": "SUB-DEMO-002",
+  "claim": {"id": "CLM-DEMO-NOPROV", "statement": "Measured efficacy improves reconstruction in a bounded setting.", "polarity": "positive", "maturity": "bounded"},
+  "citations": [],
+  "dataset_ids": [],
+  "test_evidence": {"ref": "benchmarks/obri-agent-bench-reproduce/verify.py", "result": "PASS"},
+  "scope_statement": "Bounded within-dataset only."
+}

@@ -1,0 +1,82 @@
+{
+  "benchmark_id": "OBRI-BENCH-004",
+  "title": "Predict Held-out Human L2/3 Synaptic Weights -- reproduced baseline table",
+  "status": "build-ready (internal); numbers are OBRI-re-run (verified-internal), not from a public leaderboard",
+  "generated_from": "experiments/EXP-HUMANWEIGHTS-t76hdr87b",
+  "dataset": {
+    "doi": "10.5061/dryad.t76hdr87b",
+    "zenodo_record": "10891892",
+    "license": "CC0-1.0",
+    "cohort": "er (epilepsy resection; primary). tr (tumor resection) does NOT replicate -- see honest_scope.",
+    "target": "avg_psp_amplitude (mV) of CONNECTED human L2/3 pyramidal->pyramidal pairs",
+    "n_connected_finite_amp_edges_er": 1046,
+    "n_patients_er": 23,
+    "n_clusters_er": 149,
+    "n_slices_er": 138,
+    "single_cell_type": "all cells pyramidal (celltype==1); every edge is synapse class s11; celltype_pre==celltype_post==1 for all rows -> ZERO cell-type-pair variance"
+  },
+  "metric": {
+    "primary": "grouped-by-patient held-out R^2 of predicted vs measured EPSP amplitude (leave-whole-patient-out, pooled over the 5 frozen folds in split.json)",
+    "reference_baselines": "three leave-one-EDGE-out context-oracle predictors (global / per-patient / per-session) reused VERBATIM from characterize_efficacy_structure.grouped_loo_r2 -- the yardstick for how much amplitude variance is recoverable at each grouping grain",
+    "uncertainty": "cell/patient-bootstrap CI on a submission's headline delta is computed by the scorer; the reference oracle numbers carry the shuffle-null p-values recorded in results.json",
+    "split": "split.json -- grouped-by-patient K=5 folds (leave-whole-patient-out; sessions/slices nested in patient -> no session/slice leakage), frozen + content-hashed",
+    "seed_tag": 20261128
+  },
+  "reference_context_baselines": {
+    "_what": "Leave-one-EDGE-out context-mean predictors over the full ER cohort, computed by REUSING grouped_loo_r2 (no stat rewrite). They quantify recoverable structure WITH within-group context; they are NOT reachable by a leak-free grouped-by-patient submission (which cannot see a held-out patient's other edges).",
+    "global_mean_floor": {
+      "r2": -0.0019,
+      "n_eval": 1046,
+      "role": "trivial FLOOR",
+      "note": "leave-one-out global mean; matches results.json heldout_clustercontext.r2_global_baseline (-0.00194)."
+    },
+    "per_patient_bar": {
+      "r2": 0.0393,
+      "n_eval": 1046,
+      "role": "THE HONEST BAR TO BEAT (captures the per-patient amplitude offset)",
+      "note": "per-patient context mean; matches INDEP_REVIEW.md check 3 per-patient-context held-out R^2 = 0.0393. Global-mean (R^2~=0) is too weak a baseline: it lets a model claim credit for learning session/patient offsets (independent review e85373a, condition 1)."
+    },
+    "per_session_ceiling": {
+      "r2": 0.0736,
+      "n_eval": 1031,
+      "role": "CONFOUND-CEILING of recoverable structure",
+      "note": "per-SESSION context mean, using clusterid (= microcircuit ~= recording slice; clusterid='P_<patient>_s<slice>cl<n>', 92.8% of slices carry exactly one cluster). Matches results.json heldout_clustercontext.r2_cluster_context = 0.07360. This is a per-recording-session amplitude offset confounded with acquisition batch, NOT biological microcircuit structure."
+    },
+    "per_slice_reference": {
+      "r2": 0.0835,
+      "n_eval": 1031,
+      "role": "reference (slice-level)",
+      "note": "per-slice context mean; clusterid adds ~nothing beyond slice (ΔR^2 ~= -0.010, INDEP_REVIEW.md check 2). The within-patient increment (session beyond patient) is small and session-confounded."
+    }
+  },
+  "leakfree_grouped_by_patient_floor": {
+    "r2": -0.0207,
+    "n_heldout": 1046,
+    "what": "the example mean-predictor (submission_template/example_submission.py) under the frozen grouped-by-patient 5-fold split: predict the train grand mean for every held-out edge",
+    "note": "Under leave-whole-patient-out there is NO within-patient/within-session offset to exploit, so the mean predictor sits at the leak-free floor. A submission beats the benchmark only by recovering CROSS-PATIENT transferable structure (CI above this floor), which this dataset lacks (inter-somatic distance r~=0.016; TR non-replication)."
+  },
+  "honest_scope": {
+    "framing": "PREDICTIVE-STRUCTURE benchmark on measured synaptic efficacy, NOT a biological-microcircuit or circuit-reconstruction benchmark. Confirmatory: the science is already characterized in EXP-HUMANWEIGHTS-t76hdr87b; this packages it as a frozen, reproducible OBRI Bench task.",
+    "downgrade_provenance": "RESULT.md DOWNGRADE banner + INDEP_REVIEW.md (e85373a). The headline 'microcircuit structure' downgraded to a per-recording-session (slice) amplitude offset confounded with acquisition batch; the apparent 0.074-vs-global gain halves to +0.032 beyond a per-patient baseline (within-patient permutation null p=0.001).",
+    "limits": [
+      "Single cell type: all cells pyramidal; single synapse class s11; celltype_pre==celltype_post==1 -> no cell-type-pair effect is testable.",
+      "ER cohort only. The TR (tumor-resection) cohort does NOT replicate (held-out cluster-context R^2 = -0.47; genuine cohort difference, not merely power -- ER subsampled to TR size retains the signal, INDEP_REVIEW check 5).",
+      "Session-offset confound: the recoverable structure lives at the recording-session/slice grain and is inseparable here from per-slice acquisition context (access resistance, internal solution, day-of-recording).",
+      "Small effect: a few percent of held-out variance; meaningful as 'not pure per-edge noise', immaterial as reconstruction.",
+      "No mechanism, no cell subtypes, no claim about predicting unseen circuits."
+    ],
+    "what_a_win_means": "Beating the leak-free grouped-by-patient floor (CI above 0) would demonstrate recovery of CROSS-PATIENT predictable structure in measured human synaptic weights -- an open, currently-negative problem. Beating only the global-mean baseline WITH within-group context (approaching the 0.039-0.074 oracles) demonstrates recovery of session/patient offset structure, NOT synaptic biology."
+  },
+  "provenance": {
+    "committed_sources": [
+      "experiments/EXP-HUMANWEIGHTS-t76hdr87b/DESIGN.md (frozen pre-registration)",
+      "experiments/EXP-HUMANWEIGHTS-t76hdr87b/RESULT.md (DOWNGRADE banner)",
+      "experiments/EXP-HUMANWEIGHTS-t76hdr87b/results.json (reproduced numbers)",
+      "experiments/EXP-HUMANWEIGHTS-t76hdr87b/INDEP_REVIEW.md (independent review e85373a; per-patient 0.0393, slice 0.0835, cluster adds nothing beyond slice)",
+      "experiments/EXP-HUMANWEIGHTS-t76hdr87b/characterize_efficacy_structure.py (grouped_loo_r2, reused verbatim)"
+    ],
+    "reproduce_reference_baselines": ".venv/bin/python benchmarks/obri-bench-004-humanweights/evaluate.py --self-test   (CPU-only, ~seconds; requires CC0 CSVs in data/raw/dryad_t76hdr87b/)",
+    "data_fetch": "benchmarks/obri-bench-004-humanweights/fetch_data.sh (Zenodo record 10891892, CC0; data NEVER committed)",
+    "note": "All numbers are extracted from / regenerated by the committed experiment via grouped_loo_r2; none is invented. The grouped-by-patient floor (-0.0207) is the measured score of the committed example submission."
+  }
+}

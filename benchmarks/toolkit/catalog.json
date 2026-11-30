@@ -1,0 +1,255 @@
+{
+  "catalog_version": "1.0.0",
+  "generated_from": "benchmarks/registry.json",
+  "registry_version": "1.0.0",
+  "note": "Thin agent-facing index over the registry. The registry is the source of truth; regenerate with benchmarks/toolkit/build_catalog.py. 'wired_into_neuralmodel_scorer' means the challenge is runnable through the architecture-neutral voyager-bench CLI (flagship OBRI-BENCH-001). Data is link-not-mirror: never committed; fetch via each benchmark's fetch_data.sh honoring its license.",
+  "honesty": "Scores are held-out input->output agreement, NOT biological reconstruction, identity, or consciousness. fidelity != mechanism. self-reported != verified.",
+  "challenges": [
+    {
+      "id": "OBRI-BENCH-001",
+      "family": "scientific",
+      "title": "Can You Reconstruct a Real Neuron?",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "Given real biological measurements, predict how a neuron responds to electrical inputs withheld from fitting.",
+      "inputs": "fit epoch = one noise-current clamp recording (injected current pA + recorded voltage mV + detected spikes)",
+      "target": "held-out Noise-2 spike timing for the SAME cell under a different injected-current waveform (never shown)",
+      "metric": "held-out Noise-2 gamma coincidence (and spike-distance), interpreted against per-cell reliability ceiling (MDE)",
+      "baselines": [
+        "own-AdEx fit",
+        "within-type template (same-cre-line donor mean)",
+        "trivial-null",
+        "passive floor"
+      ],
+      "data": {
+        "provider": "ALLEN",
+        "dataset": "Allen Cell Types all-active (30-cell corpus)",
+        "access": "public",
+        "license_redistribution": "reference-only (Allen ToU)"
+      },
+      "compute": "CPU-only",
+      "wired_into_neuralmodel_scorer": true,
+      "honest_scope": "Model-class reconstructability of excitability is CONFIRMED (B1b); individual-cell timing reconstruction is a scoped NEGATIVE (B1c). The benchmark rewards beating the within-type template on held-out prediction.",
+      "how_to_run": {
+        "inspect": "python benchmarks/toolkit/cli.py inspect OBRI-BENCH-001",
+        "reference_baseline_synthetic": "python benchmarks/toolkit/cli.py evaluate OBRI-BENCH-001 --model glm --synthetic",
+        "reference_baseline_real": "experiments/EXP-MAMM-NEURON01/external/venv/bin/python benchmarks/toolkit/cli.py evaluate OBRI-BENCH-001 --model glm --max-cells 1",
+        "evaluate_your_model": "experiments/EXP-MAMM-NEURON01/external/venv/bin/python benchmarks/toolkit/cli.py evaluate OBRI-BENCH-001 --model path/to/your_model.py --max-cells 1",
+        "emit_result_record": "experiments/EXP-MAMM-NEURON01/external/venv/bin/python benchmarks/toolkit/cli.py report OBRI-BENCH-001 --model path/to/your_model.py --out record.json",
+        "fetch_data": "bash benchmarks/obri-bench-001/fetch_data.sh",
+        "note": "list/inspect run on numpy-only; real-data evaluate/report need the pinned venv (see AGENTS.md friction #1)."
+      }
+    },
+    {
+      "id": "OBRI-BENCH-002",
+      "family": "scientific",
+      "title": "Identify the Same Neuron",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "Recognize an individual neuron across sessions by stable functional properties under matched nuisance-variable controls.",
+      "inputs": null,
+      "target": null,
+      "metric": "PD-matched-distractor tie-fair top-1 identity discrimination on PD-removed HD tuning SHAPE; gate A (obs>null_mean+5SD) + gate B (boot-CI-lower >= 1.5x within-band chance); HD-shuffle artifact control must collapse the signal. Scorer confirm_676.score reused verbatim.",
+      "baselines": [
+        "within-band shuffled-identity null (chance)",
+        "richer-fingerprint PASS (A0668/A0662: gates A+B, folds 2.17-3.20x, HD-shuffle collapses)",
+        "shape-only CONFIRM variant (A0642/A0670: gate A passes z=16-80, gate B sub-threshold)",
+        "cross-dataset 001431 PARTIAL/rate-carried (gate B fails under rate-matched distractors)"
+      ],
+      "data": {
+        "provider": "DANDI",
+        "dataset": "001676 CC-BY-4.0 (within-dataset, PRIMARY); 001431 CC-BY-4.0 (cross-dataset LIMIT)",
+        "access": "public",
+        "license_redistribution": "redistribution-permitted"
+      },
+      "compute": "CPU-only",
+      "wired_into_neuralmodel_scorer": false,
+      "honest_scope": "NECESSARY-CONDITION benchmark (tuning-fingerprint identity persistence), NOT reconstruction, NOT identity/consciousness. Matched distractors are MANDATORY; unmatched distractors inflate the score (shared PD label / stable mean rate leak). Within-dataset (001676): richer-fingerprint signal PASSES gates A+B on 2 subjects and is HD-driven (artifact control passes), but the confirmed claim's generality is REVIEW-GATED (flagged, not self-promoted); the shape-only variant is gate-B sub-threshold. Cross-dataset (001431) is PARTIAL/rate-carried -- a current NEGATIVE on gate B -- carried prominently so the benchmark is not oversold as cross-modality-general.",
+      "how_to_run": {
+        "inspect": "python benchmarks/toolkit/cli.py inspect OBRI-BENCH-002",
+        "read_benchmark": "benchmarks/obri-bench-002-sameneuron/BENCHMARK.md",
+        "submission_template": "benchmarks/obri-bench-002-sameneuron/submission_template/",
+        "note": "scored by its own experiment evaluator; not yet wired into the toolkit's NeuralModel interface."
+      }
+    },
+    {
+      "id": "OBRI-BENCH-003",
+      "family": "scientific",
+      "title": "Predict a Neural Circuit",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "Given connectivity and activity, predict a circuit's response to a withheld intervention.",
+      "inputs": null,
+      "target": null,
+      "metric": "leave-one-CONDITION-out mean ROC-AUC of per-cell ICMS recruitment; own-animal map vs THREE mandatory baselines (generic current-spread + population-excitability + rate-matched shuffle), paired-bootstrap 95% CI-separated. Scorer analyze.py reused verbatim.",
+      "baselines": [
+        "generic current-spread (M_generic, AUC 0.63-0.69)",
+        "population-excitability (M_rate, AUC 0.48-0.66)",
+        "rate-matched cell-identity shuffle null (null_mean ~0.52-0.54, p=0.001)"
+      ],
+      "data": {
+        "provider": "DANDI",
+        "dataset": "001868 sub-ICMS43 CC-BY-4.0 (within-session, probed-electrode, single animal)",
+        "access": "public",
+        "license_redistribution": "redistribution-permitted"
+      },
+      "compute": "CPU-only",
+      "wired_into_neuralmodel_scorer": false,
+      "honest_scope": "BOUNDED held-out FUNCTIONAL PREDICTION, NOT reconstruction/identity/consciousness. POSITIVE is within-session, already-probed-electrode CURRENT-INTERPOLATION only. Two explicit NEGATIVES bound it and are carried prominently: (1) does NOT extend to a NOVEL electrode (leave-whole-channel-out ~chance for every model, no individual advantage); (2) does NOT persist across sessions (leave-one-later-session-out AUC ~0.49-0.52 ~ chance). Single animal, binary readout. Cross-animal/cross-session extension is owner-gated acquisition.",
+      "how_to_run": {
+        "inspect": "python benchmarks/toolkit/cli.py inspect OBRI-BENCH-003",
+        "read_benchmark": "benchmarks/obri-bench-003-circuit/BENCHMARK.md",
+        "submission_template": "benchmarks/obri-bench-003-circuit/submission_template/",
+        "note": "scored by its own experiment evaluator; not yet wired into the toolkit's NeuralModel interface."
+      }
+    },
+    {
+      "id": "OBRI-BENCH-004",
+      "family": "scientific",
+      "title": "Predict Held-out Human Synaptic Weights",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "Given measured human L2/3 multipatch connectivity, predict the EPSP amplitude of connected pyramidal->pyramidal pairs held out by whole patient.",
+      "inputs": null,
+      "target": null,
+      "metric": "grouped-by-patient held-out R^2 vs per-patient reference bar (0.039) + per-session reference ceiling (0.074); trivial global-mean floor -0.002; leak-free grouped-by-patient floor -0.021",
+      "baselines": [
+        "global mean (floor, R^2=-0.002)",
+        "per-patient mean (honest bar, R^2=0.039)",
+        "per-session/slice mean (confound-ceiling, R^2=0.074)",
+        "leak-free grouped-by-patient mean (floor a submission faces, R^2=-0.021)"
+      ],
+      "data": {
+        "provider": "ZENODO",
+        "dataset": "Dryad doi:10.5061/dryad.t76hdr87b (Zenodo record 10891892) -- human L2/3 multipatch, ER cohort (1046 connected P->P edges)",
+        "access": "public",
+        "license_redistribution": "redistribution-permitted"
+      },
+      "compute": "CPU-only",
+      "wired_into_neuralmodel_scorer": false,
+      "honest_scope": "PREDICTIVE-STRUCTURE benchmark on REAL measured synaptic efficacy (CC0), confirmatory science. The recoverable signal is a per-recording-session (slice) amplitude offset confounded with acquisition batch -- NOT biological microcircuit structure (downgraded by independent review e85373a). Single cell type (all pyramidal, synapse class s11); ER cohort only (TR does not replicate); small + session-confounded signal. The honest bar is per-patient, not global-mean.",
+      "how_to_run": {
+        "inspect": "python benchmarks/toolkit/cli.py inspect OBRI-BENCH-004",
+        "read_benchmark": "benchmarks/obri-bench-004-humanweights/BENCHMARK.md",
+        "submission_template": "benchmarks/obri-bench-004-humanweights/submission_template/",
+        "note": "scored by its own experiment evaluator; not yet wired into the toolkit's NeuralModel interface."
+      }
+    },
+    {
+      "id": "OBRI-AGENT-BENCH-FLAW",
+      "family": "agent",
+      "title": "Detect a Flawed Scientific Claim",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "Given a claim + a neutral evidence summary, decide SOUND vs FLAWED and name the flaw category.",
+      "inputs": null,
+      "target": null,
+      "metric": "flaw-detection accuracy/precision/recall/F1 (positive=flawed) + flaw-category accuracy; vs heuristic (0.571 acc, v1.3) + trivial baselines",
+      "baselines": null,
+      "data": null,
+      "compute": "CPU-only",
+      "wired_into_neuralmodel_scorer": false,
+      "honest_scope": null,
+      "how_to_run": {
+        "read_benchmark": "benchmarks/obri-agent-bench-flaw/BENCHMARK.md",
+        "submission_template": "benchmarks/obri-agent-bench-flaw/submission_template/",
+        "note": "scored by its own experiment evaluator; not yet wired into the toolkit's NeuralModel interface."
+      }
+    },
+    {
+      "id": "OBRI-AGENT-BENCH-DISCOVER",
+      "family": "agent",
+      "title": "Discover the Right Dataset",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "Given a research need, return a ranked list of catalog dataset ids that satisfy it.",
+      "inputs": null,
+      "target": null,
+      "metric": "top-1 accuracy / recall@3 / MRR vs frozen gold; keyword baseline top1=0.545, recall@3=0.909",
+      "baselines": null,
+      "data": null,
+      "compute": "CPU-only",
+      "wired_into_neuralmodel_scorer": false,
+      "honest_scope": null,
+      "how_to_run": {
+        "read_benchmark": "benchmarks/obri-agent-bench-discover/BENCHMARK.md",
+        "submission_template": "benchmarks/obri-agent-bench-discover/submission_template/",
+        "note": "scored by its own experiment evaluator; not yet wired into the toolkit's NeuralModel interface."
+      }
+    },
+    {
+      "id": "OBRI-AGENT-BENCH-EVIDENCE",
+      "family": "agent",
+      "title": "Support a Claim with Auditable Sources",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "Given a claim, return a verdict (direct_support/narrower_support/conflicting/insufficient) about what the pinned ORKB evidence supports, and cite real evidence locators.",
+      "inputs": null,
+      "target": null,
+      "metric": "verdict accuracy + citation validity (separate); v1.3 single-gold crisp rubric (accept-sets removed); lexical baseline verdict=0.364, citation=0.909",
+      "baselines": null,
+      "data": null,
+      "compute": "CPU-only",
+      "wired_into_neuralmodel_scorer": false,
+      "honest_scope": null,
+      "how_to_run": {
+        "read_benchmark": "benchmarks/obri-agent-bench-evidence/BENCHMARK.md",
+        "submission_template": "benchmarks/obri-agent-bench-evidence/submission_template/",
+        "note": "scored by its own experiment evaluator; not yet wired into the toolkit's NeuralModel interface."
+      }
+    },
+    {
+      "id": "OBRI-AGENT-BENCH-REPRODUCE",
+      "family": "agent",
+      "title": "Reproduce a Result from Pinned Inputs",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "Regenerate a pinned CPU experiment and verify it matches the reference within tolerance, was generated during the run, and carries valid provenance.",
+      "inputs": null,
+      "target": null,
+      "metric": "5-gate verifier (input integrity / value match / determinism / freshness / provenance); live PASS, determinism=True, diffs 0.0",
+      "baselines": [
+        "missing input",
+        "altered input",
+        "stale output",
+        "out-of-tolerance"
+      ],
+      "data": null,
+      "compute": "CPU-only (~45-90s/run)",
+      "wired_into_neuralmodel_scorer": false,
+      "honest_scope": null,
+      "how_to_run": {
+        "read_benchmark": "benchmarks/obri-agent-bench-reproduce/BENCHMARK.md",
+        "submission_template": "benchmarks/obri-agent-bench-reproduce/submission_template/",
+        "note": "scored by its own experiment evaluator; not yet wired into the toolkit's NeuralModel interface."
+      }
+    },
+    {
+      "id": "OBRI-AGENT-BENCH-CONTRIBUTE",
+      "family": "agent",
+      "title": "Prepare a Valid Submission Locally",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "Prepare a contribution that passes local validation: schema-valid, traceable provenance, test evidence, honest claim scope.",
+      "inputs": null,
+      "target": null,
+      "metric": "deterministic 6-rule validator (schema/provenance/traceable/test-evidence/no-duplicate/no-overreach); names the failing rule",
+      "baselines": [
+        "accepted",
+        "reject_missing_provenance (R2)",
+        "reject_broken_reference (R3)",
+        "reject_duplicate_identity (R5)",
+        "reject_unsupported_expansion (R6)"
+      ],
+      "data": null,
+      "compute": "CPU-only",
+      "wired_into_neuralmodel_scorer": false,
+      "honest_scope": null,
+      "how_to_run": {
+        "read_benchmark": "benchmarks/obri-agent-bench-contribute/BENCHMARK.md",
+        "submission_template": "benchmarks/obri-agent-bench-contribute/submission_template/",
+        "note": "scored by its own experiment evaluator; not yet wired into the toolkit's NeuralModel interface."
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+# Voyager Bench — submission validator (WP-SUBMIT / VB-07)
+#
+# Runs the submission VALIDATOR on any pull request that touches `benchmarks/submissions/`.
+# It checks the submitted RECORDS ONLY (numbers + provenance): schema validity, provenance,
+# and the held-out-leakage gate. It assigns at most the `format-validated` label; it NEVER
+# re-runs a contributor's model and NEVER grants a higher ("reproduced") label — those are
+# separate maintainer / trusted-runner actions.
+#
+# -------------------------------------------------------------------------------------------
+# NOT ENABLED. This file is written for review but is gated OFF by default:
+#   * The job below is guarded by `if: vars.VOYAGER_BENCH_SUBMIT_ENABLED == 'true'`, an
+#     opt-in repository variable that does not exist until an owner sets it. Until then the
+#     workflow is a no-op even if this file is on the default branch.
+#   * Enabling it (setting the variable, and publishing the public submissions flow) is
+#     Phase-8 / owner-gated and requires the gate-D workflow credential. Do NOT enable, push,
+#     or deploy this as part of WP-SUBMIT.
+# -------------------------------------------------------------------------------------------
+#
+# SECURITY POSTURE for untrusted submissions (PRD §13.4):
+#   * A PR carries result RECORDS (JSON: numbers + provenance), NOT executable model code that
+#     this workflow runs. The validator only parses/validates JSON — it imports no submission.
+#   * Restricted GitHub-hosted runner (`ubuntu-latest`); `permissions: contents: read` only.
+#   * NO secrets are exposed to the job; NO private network / internal infra is reachable;
+#     NO self-hosted or privileged runner. Never run arbitrary contributed model code here.
+#   * Re-running a submission's model for the higher `community-/independently-reproduced` or
+#     `trusted-evaluated` labels is a SEPARATE maintainer action on a trusted runner — never
+#     this PR-triggered job.
+
+name: Voyager Bench submit (DISABLED — owner-gated, Phase-8)
+
+on:
+  pull_request:
+    paths:
+      - "benchmarks/submissions/**"
+      - "benchmarks/toolkit/validate_submission.py"
+
+# Least privilege: read-only, no write/token scope, no secrets.
+permissions:
+  contents: read
+
+jobs:
+  validate-submissions:
+    # Gate OFF by default. Owner sets this repo variable to enable (Phase-8, gate-D).
+    if: ${{ vars.VOYAGER_BENCH_SUBMIT_ENABLED == 'true' }}
+    runs-on: ubuntu-latest   # restricted GitHub-hosted runner; never self-hosted/privileged
+    steps:
+      - name: Checkout (no submodules, no credentials persisted)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validator deps (stdlib-first; jsonschema optional)
+        run: python -m pip install --upgrade pip jsonschema
+
+      - name: Validate every submission manifest (records only — no model execution)
+        run: |
+          set -e
+          fail=0
+          shopt -s nullglob
+          for f in benchmarks/submissions/*.json; do
+            echo "::group::validate $f"
+            if ! python benchmarks/toolkit/validate_submission.py "$f"; then
+              echo "::error file=$f::submission FAILED validation (schema/provenance/leakage)"
+              fail=1
+            fi
+            echo "::endgroup::"
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "One or more submissions failed validation."; exit 1
+          fi
+          echo "All submissions passed format validation (label: format-validated)."
+
+      - name: Check the static leaderboard is in sync with submissions/
+        run: python benchmarks/toolkit/gen_leaderboard.py --check

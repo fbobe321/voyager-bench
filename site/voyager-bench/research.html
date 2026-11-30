@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research — Voyager Bench</title>
+<meta name="robots" content="index, follow">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="canonical" href="https://voyager-bench.pages.dev/research.html">
+</head>
+<body data-page="research">
+<header class="site"><div class="wrap">
+  <div class="brand"><span class="v">Voyager</span> Bench</div>
+  <nav class="main">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="challenges.html" data-nav="challenges">Challenges</a>
+    <a href="leaderboard.html" data-nav="leaderboard">Leaderboard</a>
+    <a href="datasets.html" data-nav="datasets">Datasets</a>
+    <a href="submit.html" data-nav="submit">Submit</a>
+    <a href="research.html" data-nav="research">Research</a>
+    <a href="docs.html" data-nav="docs">Docs</a>
+  </nav>
+</div></header>
+<div class="banner"><div class="wrap">Findings behind the benchmarks &middot; negatives carried as prominently as positives &middot; benchmark performance ≠ biological discovery</div></div>
+
+<main class="wrap">
+  <section>
+    <h2>Research findings</h2>
+    <p class="muted">The benchmarks come out of real experiments. Several core results are honest <strong>negatives</strong> — they define the open headroom rather than hide it. Two headline positives are <strong>flagged</strong> and unconfirmed, pending mandatory independent review. For each finding we separate what it says about <em>benchmark performance</em> from what it says about <em>biology</em>. Nothing here is a reconstruction, identity-continuity, or consciousness claim.</p>
+    <div id="research-list"><p class="muted">Loading from version-controlled records…</p></div>
+  </section>
+
+  <section>
+    <h2>Figures</h2>
+    <p class="muted small">Both figures are generated from committed results JSON (<code>experiments/EXP-RECON-ARC-VIZ/figures/make_arc_figures.py</code>); every value is read at render time, nothing is estimated. <strong>Benchmark performance ≠ biological discovery</strong>: a higher score is a better predictor, not a validated reconstruction of the biology.</p>
+
+    <figure class="fig panel">
+      <img src="assets/figures/fig1_binding_gap_convergence.png" alt="Decisive effect size (with CI) for each reconstruction test across biological scales and species; one positive (B2 measured synaptic efficacy) against single-neuron, small-circuit, fly-ring, molecular, and observation-model negatives.">
+      <figcaption class="small muted">
+        <strong>Figure 1 — The binding gap, across scales.</strong> For each reconstruction test, the decisive effect size (± CI) in its own native metric, oriented so positive = reconstruction beats the decisive null/control; 0 is the shared null/control reference. Magnitudes are <em>not</em> cross-comparable between rows — the honest message is the sign and whether the CI clears 0. The one positive is <strong>B2 (measured synaptic-efficacy recovery)</strong>; single-neuron (B1), small-circuit (B3), fly-ring (EPG), molecular (patch-seq) and observation-model (calcium) rows are first-class <strong>negatives</strong>. A CONTEXT row (B1b, model-class fidelity) is a different claim type — reconstructable type/model fidelity, <em>not</em> individual specificity. Individual-specificity stays 0% in this arc: shared wiring/type/molecular priors reconstruct the canonical/average, not the individual.
+      </figcaption>
+    </figure>
+
+    <figure class="fig panel">
+      <img src="assets/figures/fig2_bench001_measured_vs_reference.png" alt="OBRI-BENCH-001 prediction contest on held-out frozen-noise spike timing over 9 reliability-valid Allen cells: own-AdEx 0.183, within-type template 0.117 (the bar), GLM 0.075, AdEx equal-info 0.022, passive floor 0.000, with the reliability ceiling marked.">
+      <figcaption class="small muted">
+        <strong>Figure 2 — Voyager Bench 001 prediction contest.</strong> Held-out Noise-2 spike-timing agreement (Γ) over 9 reliability-valid Allen cells: OBRI own-AdEx reference 0.183, the within-type template 0.117 (<strong>the bar to beat</strong>), the two WP-EVAL toolkit rows routed through the architecture-neutral adapter (GLM 0.075, AdEx equal-info 0.022), and the passive floor 0.000. The dashed line is the mean per-cell reliability ceiling (≈0.465); own-AdEx reaches only 0.39× it, so the benchmark is <strong>not maxed</strong>. Own-AdEx beats the template by Δ+0.0656, CI[+0.0144,+0.1327], but only 2/9 cells clear their own MDE and the advantage does <strong>not</strong> survive the operating-point-matched control (it is excitability, not reconstructed timing). <strong>Comparability caveat:</strong> the toolkit (GLM / AdEx equal-info) rows are <em>self-reported</em> runs on the locally available cell subset — their n is not fixed to the 9-cell reference set, so they are not cell-for-cell comparable to the frozen reference baselines.
+      </figcaption>
+    </figure>
+  </section>
+</main>
+
+<footer class="site"><div class="wrap">
+  Voyager Bench — pre-release preview. Findings render from <code>data/research.json</code>; each cites a committed experiment source.
+</div></footer>
+
+<script src="data/records.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

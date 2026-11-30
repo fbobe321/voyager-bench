@@ -1,0 +1,84 @@
+{
+  "manifest_version": "1.0.0",
+  "submission_id": "INVALID-schema-broken",
+  "benchmark_id": "OBRI-BENCH-001",
+  "model": {
+    "name": "GLM (linear-nonlinear) \u2014 WP-EVAL toolkit baseline",
+    "architecture": "statistical-glm",
+    "training_method": "ridge-regression linear filter + rate-calibrated threshold (pure NumPy)",
+    "entry_point": "benchmarks/toolkit/baselines/glm.py",
+    "deps": {
+      "numpy": "2.5.5"
+    }
+  },
+  "scope_statement": "Held-out Noise-2 spike-timing agreement (Jolivet-Kistler Gamma) for one Allen somatic recording, scored through the architecture-neutral adapter. Measures input->output timing agreement only; it is NOT neural reconstruction, emulation, identity, or consciousness, and fidelity does not imply mechanism.",
+  "verification": {
+    "status": "self-reported",
+    "synthetic": false,
+    "data_present": true
+  },
+  "result_record": {
+    "record_version": "1.0.0",
+    "benchmark": {
+      "id": "OBRI-BENCH-001",
+      "version": "build-ready",
+      "metric": "held-out Noise-2 gamma coincidence (Jolivet-Kistler, delta=3 ms), reported as Delta = Gamma_model - Gamma_within-type-template"
+    },
+    "dataset": {
+      "provider": "ALLEN",
+      "dataset": "Allen Cell Types all-active (30-cell corpus)",
+      "version": "Split-C (frozen epoch [10,21]s; score dt ~0.1 ms; seed 20261127)",
+      "redistribution": "reference-only (Allen ToU)"
+    },
+    "model": {
+      "name": "GLM (linear-nonlinear) \u2014 WP-EVAL toolkit baseline",
+      "architecture": "statistical-glm",
+      "training_method": "ridge-regression linear filter + rate-calibrated threshold",
+      "version": "wp-eval-1"
+    },
+    "metrics": {
+      "fidelity": {
+        "mean_delta_vs_template": 0.0426,
+        "delta_ci95": null,
+        "ci_separated_from_zero": null,
+        "mean_gamma": 0.0746,
+        "frac_of_ceiling": null,
+        "n_cells": 1,
+        "n_above_mde": null,
+        "note": "Scored on the locally available cell 314642645 through the IDENTICAL frozen adapter path as the AdEx baseline (equal information). Self-reported; n_cells not fixed to the 9-cell reference set. A small statistical edge over the within-type template; below the headroom the benchmark rewards."
+      },
+      "efficiency": {
+        "param_count": null,
+        "predict_latency_ms_per_sweep": null,
+        "fit_wall_s": null,
+        "peak_rss_mb": null,
+        "note": "Efficiency not captured in the self-reported use-test run (~2 s/cell wall observed, not instrumented). Fidelity and efficiency are kept separate (PRD 8)."
+      }
+    },
+    "environment": {
+      "hardware": "CPU-only; x86_64; 4 cores",
+      "python": "3.12.3",
+      "key_deps": {
+        "numpy": "2.5.5",
+        "scipy": "1.18.1"
+      },
+      "runtime_s": null,
+      "seeds": [
+        20261127
+      ]
+    },
+    "provenance": {
+      "git_sha": "d20cec4caf372334299dc9fc6b8a13ca6dd8208a",
+      "git_dirty": false,
+      "toolkit": "benchmarks/toolkit",
+      "scorer": "benchmarks/obri-bench-001/evaluate.py (frozen)"
+    },
+    "verification": {
+      "status": "self-reported",
+      "data_present": true,
+      "synthetic": false,
+      "note": "Genuine self-reported number from the fresh-agent use test (AGENT_USE_TEST.md step 2). self-reported != verified."
+    }
+  },
+  "not_allowed_extra_key": "manifest schema is additionalProperties:false"
+}

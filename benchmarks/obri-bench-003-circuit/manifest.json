@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "DANDI:001868",
+  "source_provider": "DANDI",
+  "source_identifier": "001868 (sub-ICMS43; ICMS S1 chronic 2-photon + NET-probe microstimulation)",
+  "source_version": "published; 85 assets / 7.5 GB (representative 10-asset / 134 MB subset used)",
+  "source_url": "https://dandiarchive.org/dandiset/001868",
+  "citation": "Chronic electrophysiology + two-photon calcium imaging of mouse S1 during intracortical-microstimulation (ICMS) learning. DANDI:001868. License CC-BY-4.0.",
+  "primary_pub_doi": null,
+  "license": "CC-BY-4.0",
+  "license_name": "Creative Commons Attribution 4.0 International (CC-BY-4.0): redistribution permitted with attribution; OBRI nonetheless fetches-not-rehosts (raw NWB gitignored).",
+  "redistribution_status": "redistribution-permitted",
+  "redistribution_rationale": "CC-BY-4.0 permits redistribution with attribution; data nonetheless NOT re-hosted by OBRI (fetched from the DANDI API on demand, gitignored).",
+  "species": "Mus musculus",
+  "strain": null,
+  "biological_region": "primary somatosensory cortex (S1)",
+  "recording_modality": "multimodal",
+  "subject_count": 12,
+  "session_count": 8,
+  "longitudinal_tracking": true,
+  "cell_identity_method": "per-ROI roi_id_source matched across sessions (CellReg-style); used as a LOSO matching LABEL only, never a feature",
+  "identity_confidence": null,
+  "causal_interventions": [
+    "intracortical microstimulation (ICMS) via NET probe; 28-condition grid = stim_channel {8,12,14,17,23,25,32} x current_uA {2,5,7,10}"
+  ],
+  "available_measurements": [
+    "per-ROI binary activation to each ICMS stimulus condition (activation table, uint8 {0,1})",
+    "ROI voxel_mask / n_voxels (centroid via weighted mean x/y/z)",
+    "stimulus_conditions (current_uA, stim_channel)",
+    "stim electrode positions (contact x/y)",
+    "chronic extracellular ephys spike-sorted units (cell_type, spike_times, unit_x/y_um)",
+    "vasculature reference image"
+  ],
+  "modality_details": {
+    "calcium_imaging": {
+      "fluorescence_indicator": null,
+      "photon": "2-photon",
+      "signal_type": "spike-inferred",
+      "signal_units": "binary per-ROI activation {0,1} per ICMS stimulus condition",
+      "sampling_rate_hz": null,
+      "measured_quantities": [
+        "per-ROI binary activation per (channel, current) ICMS condition",
+        "ROI centroid (weighted mean voxel x/y/z)"
+      ],
+      "is_functional_efficacy": true
+    },
+    "electrophysiology": {
+      "recording_type": "extracellular-single-unit",
+      "spike_sorted": true,
+      "signal_units": "spike_times (s); unit_x/y (um)",
+      "sampling_rate_hz": null,
+      "measured_quantities": ["spike_times", "unit_position"],
+      "is_functional_efficacy": null
+    }
+  },
+  "file_format": ["NWB"],
+  "native_units": "binary activation {0,1}; current uA; um (electrode / ROI positions); s (time)",
+  "timestamp_reference": "ICMS stimulus onset",
+  "coordinate_system": "ROI centroid (x,y,z um) and electrode contact (x,y um) within the imaged field; z-axis NOT co-registered with the probe",
+  "total_size": "representative longitudinal subset (sub-ICMS43 8-session ophys + 2 sub-ICMS100 sessions; 10 assets / 134 MB); full set 85 assets / 7.5 GB; CC-BY, fetched not re-hosted",
+  "total_size_bytes": 134000000,
+  "selectable_assets": [
+    {"path": "sub-ICMS43/sub-ICMS43_ses-2022-01-11_ophys.nwb", "asset_id": null, "size_bytes": null, "sha256": "cf2d21bd290bb8cffe79d48f9dafaf1c25174b41cf4186bb28aabb9d96fb60cc"},
+    {"path": "sub-ICMS43/sub-ICMS43_ses-2022-01-21_ophys.nwb", "asset_id": null, "size_bytes": null, "sha256": "c94b3a0d385e195cfc24dbe5c5758341629c50b86ca3932696831a1b7821fad3"},
+    {"path": "sub-ICMS43/sub-ICMS43_ses-2022-01-27_ophys.nwb", "asset_id": null, "size_bytes": null, "sha256": "4c29a4fa1ab2833dc8c95867b1fe3e30e343083a3db8b4e5a8b198a3c5989539"},
+    {"path": "sub-ICMS43/sub-ICMS43_ses-2022-02-05_ophys.nwb", "asset_id": null, "size_bytes": null, "sha256": "421dc29ec5a8584863dfb58ce5f07b2d2264143f16e9a00ed3d83ce22f5b52f2"}
+  ],
+  "checksums": {"algorithm": "sha256", "values": null},
+  "processing_history": [
+    "chronic 2-photon + NET-probe ICMS acquisition (longitudinal same-animal, ~7 weeks)",
+    "per-ROI binary activation extraction to 28 ICMS stimulus conditions",
+    "OBRI: leave-one-CONDITION-out held-out recruitment prediction; own-animal map vs current-spread + population-excitability + rate-matched shuffle (benchmarks/obri-bench-003-circuit/split.json; prereg a82e894)"
+  ],
+  "known_limitations": [
+    "Single animal (sub-ICMS43), binary readout (base rate ~6%); AUC carries label noise; sub-ICMS100 excluded (incompatible volumetric dF/F, no binary activation table).",
+    "BOUNDED positive: within-session, already-probed-electrode current-interpolation ONLY.",
+    "Does NOT extend to a NOVEL electrode: leave-one-whole-channel-out is ~chance for every model (no individual advantage).",
+    "Does NOT persist across sessions: leave-one-later-session-out AUC ~0.49-0.52 ~ rate ~ chance (map is session-specific).",
+    "Identity/roi_id_source used as a LOSO matching LABEL only, never a feature; held-out condition column never in any model's training (no leakage).",
+    "Cross-animal / cross-session causal extension is owner-gated acquisition, not shipped here."
+  ],
+  "evidence_ref": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/RESULT.md ; experiments/EXP-INDIV-CIRCUIT-CAUSAL/MANIFEST.md ; experiments/EXP-INDIV-CIRCUIT-CAUSAL/results.json ; benchmarks/obri-bench-003-circuit/BENCHMARK.md"
+}

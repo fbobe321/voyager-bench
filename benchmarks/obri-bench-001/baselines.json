@@ -1,0 +1,136 @@
+{
+  "benchmark_id": "OBRI-BENCH-001",
+  "title": "Can You Reconstruct a Real Neuron? -- reproduced baseline table",
+  "status": "build-ready (internal); numbers are OBRI-re-run (verified-internal), not from a public leaderboard",
+  "generated_from": "experiments/EXP-NEURON-RECON",
+  "metric": {
+    "primary": "held-out Noise-2 gamma coincidence factor (Jolivet-Kistler, Delta=3.0 ms, chance-normalized), reported as Delta = Gamma_model - Gamma_within-type-template with a cell-bootstrap 95% CI",
+    "split": "Split-C: fit on Noise-1 seeds (seed-disjoint), predict ALL Noise-2 seeds; frozen epoch [10,21] s; fit dt ~0.2 ms, score dt ~0.1 ms; spike threshold -20 mV; refractory 2 ms",
+    "reliability_gate": "per-cell Noise-2 odd/even reliability ceiling + bootstrap CI; reliability-valid iff ceiling CI lower bound > 0; per-cell MDE = 1.96*sd/sqrt(n_pairs); |Delta| < MDE flagged below-detection",
+    "seed": 20261127
+  },
+  "compute": {
+    "cpu_only": true,
+    "pinned_venv": "experiments/EXP-MAMM-NEURON01/external/venv (NEURON 9.0.2, AllenSDK 2.16.2, scipy 1.18.1, numpy 2.5.5)",
+    "wall_s_full_run": 1465.4
+  },
+  "corpus": {
+    "n_cells_corpus": 30,
+    "n_primary_eligible": 9,
+    "primary_eligible_cells": ["313862167", "314642645", "318808427", "321906005", "382982932", "396608557", "473020156", "473943881", "478110866"],
+    "cre_lines_included": ["Sst-IRES-Cre", "Rorb-IRES2-Cre", "Nr5a1-Cre", "Pvalb-IRES-Cre", "Htr3a-Cre_NO152"],
+    "excluded": 21,
+    "exclusion_reasons": "11 with n_noise2<3; 5 singletons with no within-type donor; 5 with no Noise 1 and/or Noise 2 (all pre-registered structural reasons, none dropped for outcome)"
+  },
+  "baselines": {
+    "passive_floor": {
+      "what": "RC membrane, no active conductances (never spikes)",
+      "role": "absolute floor",
+      "aggregate_heldout_gamma": 0.0,
+      "note": "Gamma = 0.0 by construction on every held-out sweep where the data contains spikes (model emits no spikes). See per-sweep gamma_passive in results_full.json."
+    },
+    "trivial_null": {
+      "what": "type-agnostic trivial predictor: replay the cell's own fit Noise-1 spike train as the Noise-2 prediction",
+      "role": "sanity floor",
+      "aggregate_heldout_gamma": null,
+      "aggregate_note": "No single aggregate trivial-null value is stored in the committed aggregate block of results_full.json; per-cell gamma_null_mean values ARE committed (listed in per_cell below). BENCHMARK_RESULT.md records that own-AdEx beats trivial-null on 8/9 cells.",
+      "per_cell_gamma_null_mean": {
+        "313862167": 0.108,
+        "314642645": 0.009,
+        "318808427": -0.018,
+        "321906005": 0.030,
+        "382982932": -0.003,
+        "396608557": 0.283,
+        "473020156": -0.010,
+        "473943881": 0.018,
+        "478110866": 0.050
+      }
+    },
+    "within_type_template": {
+      "what": "mean held-out Gamma over the AdEx models of all other same-cre-line donor cells, each fit on its own Noise-1 through the identical pipeline",
+      "role": "THE BAR TO BEAT (isolates individual-vs-type specificity)",
+      "aggregate_heldout_gamma": 0.1173,
+      "source_field": "results_full.json aggregate.mean_gamma_template",
+      "per_cell_gamma_template_mean": {
+        "313862167": 0.159,
+        "314642645": 0.032,
+        "318808427": 0.080,
+        "321906005": 0.144,
+        "382982932": 0.108,
+        "396608557": 0.278,
+        "473020156": 0.022,
+        "473943881": 0.166,
+        "478110866": 0.067
+      }
+    },
+    "own_adex_fit": {
+      "what": "AdEx (adaptive exponential I&F) fit to this cell's own Noise-1, scored on held-out Noise-2",
+      "role": "OBRI reference model",
+      "aggregate_heldout_gamma": 0.1832,
+      "source_field": "results_full.json aggregate.mean_gamma_own",
+      "aggregate_delta_vs_template": 0.0656,
+      "delta_ci95": [0.0144, 0.1327],
+      "ci_separated_from_zero": true,
+      "n_cells_included": 9,
+      "n_own_gt_template": 8,
+      "sign_test_p_one_sided": 0.020,
+      "n_below_detection": 7,
+      "below_detection_cells": ["313862167", "314642645", "318808427", "321906005", "382982932", "473020156", "473943881"],
+      "mean_frac_of_ceiling": 0.39,
+      "per_cell": {
+        "313862167": {"cre": "Sst-IRES-Cre", "layer": "4", "gamma_own": 0.214, "gamma_template": 0.159, "delta": 0.055, "ceiling": 0.553, "mde": 0.129, "frac_ceiling": 0.39, "reliability_valid": true, "below_detection": true},
+        "314642645": {"cre": "Rorb-IRES2-Cre", "layer": "4", "gamma_own": 0.074, "gamma_template": 0.032, "delta": 0.041, "ceiling": 0.119, "mde": 0.045, "frac_ceiling": 0.62, "reliability_valid": true, "below_detection": true},
+        "318808427": {"cre": "Nr5a1-Cre", "layer": "2/3", "gamma_own": 0.144, "gamma_template": 0.080, "delta": 0.064, "ceiling": 0.623, "mde": 0.072, "frac_ceiling": 0.23, "reliability_valid": true, "below_detection": true},
+        "321906005": {"cre": "Nr5a1-Cre", "layer": "4", "gamma_own": 0.080, "gamma_template": 0.144, "delta": -0.064, "ceiling": 0.223, "mde": 0.121, "frac_ceiling": 0.36, "reliability_valid": true, "below_detection": true},
+        "382982932": {"cre": "Nr5a1-Cre", "layer": "2/3", "gamma_own": 0.145, "gamma_template": 0.108, "delta": 0.036, "ceiling": 0.547, "mde": 0.152, "frac_ceiling": 0.26, "reliability_valid": true, "below_detection": true},
+        "396608557": {"cre": "Pvalb-IRES-Cre", "layer": "5", "gamma_own": 0.578, "gamma_template": 0.278, "delta": 0.300, "ceiling": 0.812, "mde": 0.050, "frac_ceiling": 0.71, "reliability_valid": true, "below_detection": false},
+        "473020156": {"cre": "Rorb-IRES2-Cre", "layer": "4", "gamma_own": 0.077, "gamma_template": 0.022, "delta": 0.055, "ceiling": 0.227, "mde": 0.090, "frac_ceiling": 0.34, "reliability_valid": true, "below_detection": true},
+        "473943881": {"cre": "Htr3a-Cre_NO152", "layer": "2/3", "gamma_own": 0.195, "gamma_template": 0.166, "delta": 0.029, "ceiling": 0.570, "mde": 0.103, "frac_ceiling": 0.34, "reliability_valid": true, "below_detection": true},
+        "478110866": {"cre": "Htr3a-Cre_NO152", "layer": "5", "gamma_own": 0.142, "gamma_template": 0.067, "delta": 0.074, "ceiling": 0.515, "mde": 0.049, "frac_ceiling": 0.27, "reliability_valid": true, "below_detection": false}
+      }
+    }
+  },
+  "headline": {
+    "statement": "Across 9 reliability-valid cells, own-fit AdEx beats the within-type template on held-out frozen-noise spike timing in aggregate: mean Delta = +0.066 Gamma, cell-bootstrap 95% CI [0.014, 0.133], 8/9 cells positive. BUT only 2/9 clear their own per-cell MDE, and the advantage does NOT survive the operating-point-matched control (see honest_scope).",
+    "mean_delta_own_minus_template": 0.0656,
+    "delta_ci95": [0.0144, 0.1327],
+    "n_own_gt_template": "8/9",
+    "n_above_mde": "2/9"
+  },
+  "honest_scope": {
+    "individual_timing_scoped_NEGATIVE_B1c": {
+      "finding": "The own-vs-within-type-template advantage is an EXCITABILITY / operating-point artifact, NOT reconstructed individual spike TIMING beyond cell type. When each donor model is gain-rescaled to fire the recipient's own spike count on the recipient's held-out stimulus (removing the rheobase-scaled operating-point mismatch that Gamma conflates with timing), the advantage collapses.",
+      "E1_gamma_operating_point_matched": {"mean_delta": -0.0021, "ci95": [-0.0360, 0.0356], "ci_separated_from_zero": false, "n_positive": "4/9", "sign_test_p": 0.746},
+      "E2_rate_robust_CI_matched": {"mean_delta": -0.0087, "ci95": [-0.0482, 0.0353], "ci_separated_from_zero": false, "n_positive": "3/9", "sign_test_p": 0.910},
+      "dominant_pvalb_396608557": "RAW Delta +0.300 flips to -0.034 after operating-point match (its matched template 0.612 slightly beats own 0.578) -- the +0.30 was entirely excitability, not timing.",
+      "source": "experiments/EXP-NEURON-RECON/CONTROL_RESULT.md"
+    },
+    "model_class_reconstructability_CONFIRMED_B1b": {
+      "finding": "Allen's shipped all-active multi-compartment biophysical model (uses morphology; feature-optimized, NOT refit to the noise) reconstructs held-out Noise-2 spike timing about as well as a noise-refit AdEx overall, and clearly better for excitatory + Pvalb cells. Model-class / morphology fidelity -- NOT individual specificity (individual-specificity stays 0% here).",
+      "all9_mean_delta_AA_minus_AdEx": 0.067,
+      "all9_ci95": [-0.009, 0.158],
+      "all9_ci_separated_from_zero": false,
+      "all9_n_positive": "7/9",
+      "excitatory_plus_pvalb_subgroup": {"n": 6, "mean_delta": 0.123, "ci95": [0.046, 0.231], "n_positive": "6/6", "note": "post-hoc cre-line split, hypothesis not established; robust to dropping dominant cell"},
+      "htr3a_subgroup": {"n": 2, "mean_delta": -0.082, "note": "both negative; shipped all-active under-fires these cells"},
+      "mean_AA_frac_of_ceiling": 0.62,
+      "source": "experiments/EXP-NEURON-RECON/ALLACTIVE_RESULT.md"
+    },
+    "why_this_is_a_good_benchmark": "Model-class reconstructability of excitability is confirmed, but reconstructing an individual cell's spike TIMING beyond its cell type is an open, measurable NEGATIVE at this model resolution. Beating the within-type template on held-out data (above the per-cell MDE, and surviving the operating-point-matched control) is the real headroom a better method can attack."
+  },
+  "provenance": {
+    "committed_sources": [
+      "experiments/EXP-NEURON-RECON/BENCHMARK_RESULT.md (B1: own-AdEx vs within-type template, aggregate + per-cell)",
+      "experiments/EXP-NEURON-RECON/CONTROL_RESULT.md (B1c: operating-point-matched control, scoped negative)",
+      "experiments/EXP-NEURON-RECON/ALLACTIVE_RESULT.md (B1b: all-active model-class, confirmed-qualified)",
+      "experiments/EXP-NEURON-RECON/frozen_manifest_full.json (frozen pre-registered split)"
+    ],
+    "regenerable_raw": [
+      "experiments/EXP-NEURON-RECON/results_full.json (gitignored; regenerate: run_benchmark.py)",
+      "experiments/EXP-NEURON-RECON/control_results.json (gitignored; regenerate: control_runner.py)",
+      "experiments/EXP-NEURON-RECON/ckpt_full/*_noisefit.json (gitignored per-cell AdEx fits)"
+    ],
+    "regenerate_command": "experiments/EXP-MAMM-NEURON01/external/venv/bin/python experiments/EXP-NEURON-RECON/run_benchmark.py   (CPU-only, ~25 min, 4 cores; requires Allen raw data in data/raw/allen_celltypes/)",
+    "note": "All numbers above are extracted verbatim from the committed result markdown and the regenerable results_full.json. No number is recomputed or invented here. Where a specific aggregate is not committed (trivial-null aggregate), it is marked null with an explicit note rather than fabricated."
+  }
+}

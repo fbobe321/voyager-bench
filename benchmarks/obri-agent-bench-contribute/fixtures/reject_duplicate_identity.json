@@ -1,0 +1,8 @@
+{
+  "submission_id": "SUB-DEMO-004",
+  "claim": {"id": "CLM-SYNPHYS-RECOVERY-RECON", "statement": "Measured synaptic efficacy recovers short-term plasticity, bounded on a ground-truth system.", "polarity": "positive", "maturity": "reviewed"},
+  "citations": [{"path": "experiments/EXP-CIRCUIT-RECON/BENCHMARK_RESULT.md", "locator": "Sec 2b"}],
+  "dataset_ids": ["ALLEN:SynPhys"],
+  "test_evidence": {"ref": "benchmarks/obri-agent-bench-reproduce/verify.py", "result": "PASS"},
+  "scope_statement": "Bounded aggregate-only recovery, scoped."
+}

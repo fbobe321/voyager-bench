@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit — Voyager Bench</title>
+<meta name="robots" content="index, follow">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="canonical" href="https://voyager-bench.pages.dev/submit.html">
+</head>
+<body data-page="submit">
+<header class="site"><div class="wrap">
+  <div class="brand"><span class="v">Voyager</span> Bench</div>
+  <nav class="main">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="challenges.html" data-nav="challenges">Challenges</a>
+    <a href="leaderboard.html" data-nav="leaderboard">Leaderboard</a>
+    <a href="datasets.html" data-nav="datasets">Datasets</a>
+    <a href="submit.html" data-nav="submit">Submit</a>
+    <a href="research.html" data-nav="research">Research</a>
+    <a href="docs.html" data-nav="docs">Docs</a>
+  </nav>
+</div></header>
+<div class="banner"><div class="wrap">Submission workflow &middot; <strong>documentation only</strong> &middot; the automated validator (WP-SUBMIT) lands later &middot; submissions are treated as untrusted</div></div>
+
+<main class="wrap">
+  <section>
+    <h2>How to submit a result</h2>
+    <div class="notice"><strong>Status.</strong> This page documents the intended GitHub Pull-Request workflow. The automated format/provenance validator and the static-leaderboard generator are a <strong>separate work package (WP-SUBMIT)</strong> and are not wired up here yet. Until then, treat this as the spec.</div>
+
+    <h3>1. Implement one interface</h3>
+    <p class="small">Write a model that implements the architecture-neutral <code>NeuralModel</code> adapter (<code>fit</code> / <code>predict</code> / <code>save</code> / <code>load</code>) in <code>benchmarks/toolkit/</code>, or expose a module-level <code>build() -&gt; NeuralModel</code>. Any architecture class is allowed — biophysical ODE, statistical GLM, recurrent NN — all are scored through the identical frozen scorer with equal information.</p>
+
+    <h3>2. Score through the frozen scorer</h3>
+    <p class="small">Run the toolkit CLI to produce a standard result record:</p>
+    <pre class="panel small mono">python benchmarks/toolkit/cli.py report OBRI-BENCH-001 --model path/to/your_model.py --out record.json</pre>
+    <p class="small muted">The record keeps <strong>fidelity</strong> (the frozen Gamma / Δ-vs-template / CI / frac-of-ceiling) separate from <strong>efficiency</strong> (param count, predict latency, fit wall-time, peak RSS), plus benchmark/dataset/model versions, environment (hardware/seeds), and provenance (git SHA + the frozen-scorer path). It validates against <code>benchmarks/toolkit/result_record.schema.json</code>.</p>
+
+    <h3>3. Open a Pull Request</h3>
+    <p class="small">Add your validated <code>record.json</code> (and, if your model is open, its code) under the benchmark's submissions directory and open a PR. The static leaderboard is regenerated from the committed records — there is no server to POST to, no account, and no inbound endpoint. CI runs format + provenance checks; a maintainer may optionally re-run your submission.</p>
+
+    <h3>Verification labels</h3>
+    <ul class="tight small" id="ver-scale"></ul>
+    <p class="small muted">Every new row lands as <strong>self-reported</strong>. It is promoted to <strong>re-run-internal</strong> only when a maintainer reproduces it, and <strong>public-verified</strong> is reserved for a future public re-run. The leaderboard never silently trusts an unverified number.</p>
+
+    <h3>Security posture</h3>
+    <div class="notice">Submissions are treated as <strong>untrusted</strong>. No submitted code runs on protected machines or with network access during review; re-runs happen on restricted runners. There is no public self-hosted leaderboard and no inbound port to private infrastructure. Large data is referenced at its origin, never re-hosted in a submission.</div>
+
+    <h3>Proposing a new case or benchmark</h3>
+    <p class="small">To propose a new case for an existing bench, or a new benchmark, see the in-repo contribution template at <code>benchmarks/CONTRIBUTING.md</code>. A new scientific benchmark must pass a data-availability check and a prior-art gate before any build.</p>
+  </section>
+</main>
+
+<footer class="site"><div class="wrap">
+  Voyager Bench — pre-release preview. The PR-based, static-leaderboard-from-records workflow keeps the platform serverless and $0 to host.
+</div></footer>
+
+<script src="data/records.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

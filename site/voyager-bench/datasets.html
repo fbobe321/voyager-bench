@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datasets — Voyager Bench</title>
+<meta name="robots" content="index, follow">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="canonical" href="https://voyager-bench.pages.dev/datasets.html">
+</head>
+<body data-page="datasets">
+<header class="site"><div class="wrap">
+  <div class="brand"><span class="v">Voyager</span> Bench</div>
+  <nav class="main">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="challenges.html" data-nav="challenges">Challenges</a>
+    <a href="leaderboard.html" data-nav="leaderboard">Leaderboard</a>
+    <a href="datasets.html" data-nav="datasets">Datasets</a>
+    <a href="submit.html" data-nav="submit">Submit</a>
+    <a href="research.html" data-nav="research">Research</a>
+    <a href="docs.html" data-nav="docs">Docs</a>
+  </nav>
+</div></header>
+<div class="banner"><div class="wrap">Federated data catalog &middot; <strong>link, not mirror</strong> &middot; raw data never committed &middot; Allen data is reference-only (ToU)</div></div>
+
+<main class="wrap">
+  <section>
+    <h2>Datasets</h2>
+    <p class="muted">Every benchmark is built on public, measured neuroscience data at its origin repository. We commit only metadata, manifests, split definitions and checksums — never raw data. Provider, DOI, license, redistribution terms, and access route are recorded for each. Allen Institute data is honestly marked <strong>reference-only</strong> (their Terms of Use prohibit re-hosting): we link, the user fetches.</p>
+    <div id="ds"><p class="muted">Loading from version-controlled records…</p></div>
+  </section>
+</main>
+
+<footer class="site"><div class="wrap">
+  Voyager Bench — pre-release preview. Catalog renders from <code>data/datasets.json</code> (sourced from <code>benchmarks/registry.json</code> + the acquisition catalog). Sizes marked "NOT mirrored" are never downloaded into the repo.
+</div></footer>
+
+<script src="data/records.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

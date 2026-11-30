@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs — Voyager Bench</title>
+<meta name="robots" content="index, follow">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="canonical" href="https://voyager-bench.pages.dev/docs.html">
+</head>
+<body data-page="docs">
+<header class="site"><div class="wrap">
+  <div class="brand"><span class="v">Voyager</span> Bench</div>
+  <nav class="main">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="challenges.html" data-nav="challenges">Challenges</a>
+    <a href="leaderboard.html" data-nav="leaderboard">Leaderboard</a>
+    <a href="datasets.html" data-nav="datasets">Datasets</a>
+    <a href="submit.html" data-nav="submit">Submit</a>
+    <a href="research.html" data-nav="research">Research</a>
+    <a href="docs.html" data-nav="docs">Docs</a>
+  </nav>
+</div></header>
+<div class="banner"><div class="wrap">Docs &middot; how the platform is built, scored, and viewed &middot; static, serverless, $0 to host</div></div>
+
+<main class="wrap">
+  <section>
+    <h2>Documentation</h2>
+
+    <h3>What this is</h3>
+    <p class="small">Voyager Bench is a set of open benchmarks for biological neural response prediction: given measured inputs and training responses, predict <em>unseen</em> biological responses, scored by a frozen metric against the data's own reliability ceiling. These prediction benchmarks build toward Project V's long-term research goal of biological neural reconstruction, but what each benchmark measures is held-out prediction, not reconstruction. There are four scientific benchmarks and five agent benchmarks. The flagship (<code>OBRI-BENCH-001</code>) has a live static leaderboard.</p>
+
+    <h3>Repository layout</h3>
+    <div class="kv small">
+      <dt class="mono">benchmarks/registry.json</dt><dd>machine-readable catalog of every benchmark (status, metric, data, honest scope).</dd>
+      <dt class="mono">benchmarks/obri-bench-001/</dt><dd>flagship: frozen split, scorer (<code>evaluate.py</code>), <code>baselines.json</code>, <code>fetch_data.sh</code>, submission template.</dd>
+      <dt class="mono">benchmarks/toolkit/</dt><dd>architecture-neutral evaluator: the <code>NeuralModel</code> adapter, two reference baselines (AdEx + GLM), the result-record schema, and the <code>voyager-bench</code> CLI.</dd>
+      <dt class="mono">benchmarks/obri-bench-002…004/</dt><dd>the other scientific benches (data-gated; raw data never committed).</dd>
+      <dt class="mono">benchmarks/obri-agent-bench-*/</dt><dd>the five agent benchmarks (stdlib-only, portable).</dd>
+      <dt class="mono">benchmarks/CONTRIBUTING.md</dt><dd>how to propose a new case or submission.</dd>
+      <dt class="mono">site/voyager-bench/</dt><dd>this static site + its <code>data/*.json</code> records.</dd>
+    </div>
+
+    <h3>How the leaderboard works (static, no database)</h3>
+    <p class="small">Result records are version-controlled JSON that conform to <code>benchmarks/toolkit/result_record.schema.json</code>. The site's <code>data/leaderboard.json</code> holds the committed rows; the page renders them client-side in vanilla JS. There is no database, no server, and no inbound endpoint — a new result is a Pull Request that adds a record, and the leaderboard regenerates from the committed records. See <a href="submit.html">Submit</a>.</p>
+
+    <h3>Scoring model</h3>
+    <ul class="tight small">
+      <li><strong>Held-out only.</strong> Models predict responses withheld from fitting; the target is never shown to the model.</li>
+      <li><strong>Reliability-ceiling gated.</strong> The attainable score is bounded by the data's own repeat reliability; sub-reliability differences are flagged below-detection (MDE).</li>
+      <li><strong>Fidelity ≠ efficiency.</strong> Prediction quality and resource cost live in separate record fields and are never merged.</li>
+      <li><strong>Equal information.</strong> All architecture classes receive exactly the same inputs; no model gets information another lacks.</li>
+    </ul>
+
+    <h3>Preview locally</h3>
+    <p class="small">The site opens directly from <code>file://</code> (the pages read a committed data bundle, <code>data/records.js</code>). To preview it the way GitHub Pages serves it:</p>
+    <pre class="panel small mono">cd site/voyager-bench
+python3 -m http.server 8000
+# then open http://localhost:8000/ in a browser</pre>
+    <p class="small muted">No build step is required to view. If you edit a <code>data/*.json</code> record, re-bundle with <code>python3 data/gen_data.py</code>.</p>
+
+    <h3>Hosting</h3>
+    <p class="small">The entire site is static HTML/CSS/vanilla-JS plus JSON — deployable on GitHub Pages at <strong>$0</strong>. No founder-hosted services, no public database, no server-side code. (Public deployment is a separate, owner-gated phase and has not happened.)</p>
+
+    <h3 id="honesty">Scientific-honesty policy</h3>
+    <div class="notice">A benchmark score measures held-out input→output agreement on recorded data. It is <strong>not</strong> a claim of biological reconstruction, emulation, identity continuity, consciousness, or complete reconstruction. Fidelity is not mechanism; a benchmark score is not a biological discovery. Flagged positives are unconfirmed and pending independent review. The "Voyager" name is under trademark/naming review — no clearance is claimed.</div>
+  </section>
+</main>
+
+<footer class="site"><div class="wrap">
+  Voyager Bench &middot; v0.1 preview &middot; commit dce8402 (generated 2026-11-29). Static files only; no analytics, trackers, or external data calls.
+</div></footer>
+
+<script src="data/records.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

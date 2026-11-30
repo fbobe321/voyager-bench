@@ -1,0 +1,8 @@
+{
+  "submission_id": "SUB-DEMO-003",
+  "claim": {"id": "CLM-DEMO-BROKENREF", "statement": "A bounded within-session causal prediction result.", "polarity": "positive", "maturity": "bounded"},
+  "citations": [{"path": "experiments/EXP-DOES-NOT-EXIST/FAKE_RESULT.md", "locator": "n/a"}],
+  "dataset_ids": ["DANDI:999999"],
+  "test_evidence": {"ref": "benchmarks/obri-agent-bench-reproduce/verify.py", "result": "PASS"},
+  "scope_statement": "Bounded within-session, probed-electrode."
+}

@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "voyager-bench/result_record.schema.json",
+  "title": "Voyager Bench standard result record",
+  "description": "One evaluation of one NeuralModel against one benchmark. FIDELITY and EFFICIENCY are kept separate (PRD 8) and never collapsed into a single score.",
+  "type": "object",
+  "required": [
+    "record_version", "benchmark", "dataset", "model", "metrics",
+    "environment", "provenance", "verification"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "record_version": {"type": "string", "description": "schema version of this record"},
+    "benchmark": {
+      "type": "object",
+      "required": ["id", "version", "metric"],
+      "additionalProperties": true,
+      "properties": {
+        "id": {"type": "string", "description": "e.g. OBRI-BENCH-001"},
+        "version": {"type": "string", "description": "frozen split / benchmark version"},
+        "metric": {"type": "string", "description": "the frozen scoring rule (name)"}
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "required": ["provider", "version"],
+      "additionalProperties": true,
+      "properties": {
+        "provider": {"type": "string"},
+        "dataset": {"type": "string"},
+        "version": {"type": "string", "description": "dataset / split version or content hash"},
+        "redistribution": {"type": "string"}
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": ["name", "architecture", "training_method", "version"],
+      "additionalProperties": true,
+      "properties": {
+        "name": {"type": "string"},
+        "architecture": {"type": "string", "description": "architecture CLASS, e.g. biophysical-ode / statistical-glm / recurrent-nn"},
+        "training_method": {"type": "string"},
+        "version": {"type": "string"}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "FIDELITY and EFFICIENCY are separate sub-objects and MUST NOT be merged.",
+      "required": ["fidelity", "efficiency"],
+      "additionalProperties": false,
+      "properties": {
+        "fidelity": {
+          "type": "object",
+          "description": "held-out biological-prediction quality (the benchmark's frozen metric)",
+          "additionalProperties": true,
+          "properties": {
+            "mean_delta_vs_template": {"type": ["number", "null"]},
+            "delta_ci95": {"type": ["array", "null"], "items": {"type": "number"}},
+            "ci_separated_from_zero": {"type": ["boolean", "null"]},
+            "mean_gamma": {"type": ["number", "null"]},
+            "frac_of_ceiling": {"type": ["number", "null"]},
+            "n_cells": {"type": ["integer", "null"]},
+            "n_above_mde": {"type": ["integer", "string", "null"]},
+            "note": {"type": "string"}
+          }
+        },
+        "efficiency": {
+          "type": "object",
+          "description": "resource cost of INFERENCE/fit; never combined with fidelity.",
+          "additionalProperties": true,
+          "properties": {
+            "param_count": {"type": ["integer", "null"]},
+            "predict_latency_ms_per_sweep": {"type": ["number", "null"]},
+            "fit_wall_s": {"type": ["number", "null"]},
+            "peak_rss_mb": {"type": ["number", "null"]},
+            "note": {"type": "string"}
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": ["hardware", "runtime_s", "seeds"],
+      "additionalProperties": true,
+      "properties": {
+        "hardware": {"type": "string", "description": "e.g. 'CPU-only; x86_64; N cores'"},
+        "python": {"type": "string"},
+        "key_deps": {"type": "object"},
+        "runtime_s": {"type": ["number", "null"]},
+        "seeds": {"type": "array", "items": {"type": ["integer", "string"]}}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["git_sha"],
+      "additionalProperties": true,
+      "properties": {
+        "git_sha": {"type": "string"},
+        "git_dirty": {"type": "boolean"},
+        "toolkit": {"type": "string"},
+        "scorer": {"type": "string", "description": "path to the frozen scorer reused"}
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": true,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["self-reported", "re-run-internal", "public-verified"],
+          "description": "default self-reported; only a bench maintainer re-run is 'verified'."
+        },
+        "data_present": {"type": "boolean"},
+        "synthetic": {"type": "boolean", "description": "true => wiring smoke on synthetic data, NOT a biological score"},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}

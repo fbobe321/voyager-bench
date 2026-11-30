@@ -1,0 +1,42 @@
+{
+  "experiment": "EXP-REPRO-DEMO",
+  "benchmark_version": {
+    "benchmark": "OBRI-RC-v0.1",
+    "evaluator": "eval-0.1.0",
+    "scoring": "score-0.1.0"
+  },
+  "evidence_level": "synthetic_validation",
+  "claim": "Output/functional equivalence does not imply internal equivalence (OBRI-RC T1; TC03b lesson). Synthetic reference, NOT a real brain.",
+  "config": {
+    "mode": "fast",
+    "restarts": 1,
+    "maxiter": 25,
+    "seed": 0
+  },
+  "elapsed_s": 46.42,
+  "T1": {
+    "E1_output_corr": 0.9476503640725045,
+    "E1_null_corr": 0.0,
+    "E2_functional_corr": 0.8705908044509985,
+    "E3_W_corr": 0.6039445439672982,
+    "E3_tauCa_rel_err": 0.6800670181444337
+  },
+  "T0": {
+    "E1_output_corr": 0.9953715478497284,
+    "E3_W_corr": 0.6421382660587972
+  },
+  "thresholds": {
+    "E1_MIN": 0.9,
+    "E1_BEATS_NULL": 0.5,
+    "GAP_MIN": 0.2
+  },
+  "checks": {
+    "E1_above_min": true,
+    "E1_beats_null": true,
+    "output_exceeds_internal": true,
+    "T0_recovers_at_least_as_much_W_as_T1": true,
+    "no_parameter_leakage": true
+  },
+  "result": "PASS",
+  "leakage_reason": "no hidden parameters found in public data"
+}

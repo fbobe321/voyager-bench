@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "voyager-bench/submission_manifest.schema.json",
+  "title": "Voyager Bench submission manifest",
+  "description": "What an agent/researcher assembles to submit a model to a Voyager Bench scientific benchmark. It bundles the benchmark id, the model entry point, the emitted standard result record (self-reported), an honest scope statement, and an explicit no-leakage declaration. It is INTERNAL/local. The WP-SUBMIT GitHub-PR workflow runs an AUTOMATED, records-only check (schema + provenance + leakage) and can auto-grant at most the 'format-validated' label -- it does NOT run any model. The higher 'community-reproduced'/'independently-reproduced'/'trusted-evaluated' labels require a SEPARATE maintainer re-run of predict() on held-out targets. A valid manifest is necessary but NOT sufficient for acceptance (acceptance / any public leaderboard is owner-gated).",
+  "type": "object",
+  "required": [
+    "manifest_version", "benchmark_id", "model", "result_record",
+    "scope_statement", "leakage_declaration", "verification"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "manifest_version": {"type": "string"},
+    "submission_id": {"type": "string", "description": "optional author-chosen id, e.g. SUB-<model>-<date>"},
+    "benchmark_id": {"type": "string", "description": "e.g. OBRI-BENCH-001"},
+    "model": {
+      "type": "object",
+      "required": ["name", "architecture", "entry_point"],
+      "additionalProperties": true,
+      "properties": {
+        "name": {"type": "string"},
+        "architecture": {"type": "string", "description": "architecture CLASS; arbitrary (benchmark is architecture-neutral)"},
+        "training_method": {"type": "string"},
+        "entry_point": {"type": "string", "description": "repo-relative path to the NeuralModel module (build() -> NeuralModel) or module.py:Class"},
+        "deps": {"type": "object", "description": "declared runtime deps / venv the author used"}
+      }
+    },
+    "result_record": {
+      "type": "object",
+      "description": "the self-reported standard result record (result_record.schema.json), embedded or summarized. self-reported != verified; only a separate maintainer re-run of the model upgrades the verification label (the automated gate does not).",
+      "required": ["record_version", "metrics", "verification"],
+      "additionalProperties": true
+    },
+    "scope_statement": {
+      "type": "string",
+      "minLength": 10,
+      "description": "honest scope: what the metric measures and what it does NOT claim (no reconstruction / identity / consciousness; fidelity != mechanism)."
+    },
+    "leakage_declaration": {
+      "type": "object",
+      "required": ["held_out_targets_read", "note"],
+      "additionalProperties": true,
+      "properties": {
+        "held_out_targets_read": {"type": "boolean", "description": "MUST be false; the model only ever receives the held-out STIMULUS"},
+        "note": {"type": "string"}
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": true,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["self-reported", "re-run-internal", "public-verified"],
+          "description": "an author submits 'self-reported'; only a maintainer re-run upgrades it."
+        },
+        "synthetic": {"type": "boolean", "description": "true => wiring smoke, not a biological score"},
+        "data_present": {"type": "boolean"}
+      }
+    }
+  }
+}

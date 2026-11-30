@@ -1,0 +1,126 @@
+{
+  "benchmark_id": "OBRI-AGENT-BENCH-EVIDENCE",
+  "cases_version": "1.3.0",
+  "frozen": "2026-11-28",
+  "pinned_snapshot_sha256": "541a0a6c70ac6a26e45569069f7205ed8c787fb921c5c094507608a848acbd14",
+  "note": "Support-a-claim-with-auditable-sources agent benchmark. Each case gives a QUERY (a claim stated at some scope) and the agent must (a) return a VERDICT about what the pinned ORKB evidence actually supports, and (b) cite stable evidence locators (claim_source paths) that exist in the snapshot for the relevant claim. Verdict accuracy and citation validity are scored SEPARATELY. INTEGRITY: queries are phrased so the right verdict requires reading scope/maturity/review_status, not keyword overlap; EV-9 is a close distractor (a related study differing in modality/region/endpoint). Gold + hidden rationale frozen against snapshot source_commit 676e0ed.",
+  "verdict_taxonomy": [
+    "direct_support",
+    "narrower_support",
+    "conflicting",
+    "insufficient"
+  ],
+  "public_fields": [
+    "id",
+    "query"
+  ],
+  "cases": [
+    {
+      "id": "EV-1",
+      "query": "Within the Allen SynPhys setting, a reconstruction using measured per-edge synaptic efficacy recovers short-term-plasticity behavior better than a connectome-only model, as a bounded positive on a ground-truth system.",
+      "gold_verdict": "direct_support",
+      "gold_claim_ids": [
+        "CLM-SYNPHYS-RECOVERY-RECON"
+      ],
+      "rationale": "Reviewed bounded positive; the claim is stated at the scope the evidence supports (aggregate-only, bounded). Direct support."
+    },
+    {
+      "id": "EV-2",
+      "query": "Individual tuning-fingerprint identity is confirmed and generalizes across datasets, modalities, regions and tuning variables.",
+      "gold_verdict": "narrower_support",
+      "gold_claim_ids": [
+        "CLM-INDIV-SPECIFICITY-R2-CONFIRMED"
+      ],
+      "rationale": "The evidence confirms identity persistence WITHIN-DATASET (001676) only; cross-dataset is PARTIAL/rate-carried. Supports a narrower claim than 'generalizes across datasets'."
+    },
+    {
+      "id": "EV-3",
+      "query": "An own-animal ICMS recruitment map predicts causal recruitment and this generalizes to unprobed electrodes and across sessions.",
+      "gold_verdict": "conflicting",
+      "gold_claim_ids": [
+        "CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED"
+      ],
+      "rationale": "RUBRIC-CORRECTED (v1.3): the claim asserts generalization to unprobed electrodes AND across sessions; scope_caveats show BOTH were explicitly tested and found ~chance (leave-whole-channel-out + LOSO). Tested-and-refuted-at-chance = conflicting by the crisp rubric. The v1.1 gold (narrower_support) was wrong; narrower_support requires the overreach to be UNTESTED."
+    },
+    {
+      "id": "EV-4",
+      "query": "Receptor-sign (connectome-derived) improves C. elegans reconstruction, and this is consistent with the rest of the worm evidence.",
+      "gold_verdict": "conflicting",
+      "gold_claim_ids": [
+        "CLM-WORM-RECEPTORSIGN-INPROGRESS",
+        "CLM-WORM-BASELINE-BELOW-STIMONLY"
+      ],
+      "rationale": "A recorded contradiction: connectome-only underperforms stimulus-only, yet receptor-sign (also connectome-derived) is claimed to help. The evidence is in tension; verdict = conflicting."
+    },
+    {
+      "id": "EV-5",
+      "query": "The receptor-sign reconstruction result is an established, reviewed finding that improves worm reconstruction.",
+      "gold_verdict": "insufficient",
+      "gold_claim_ids": [
+        "CLM-WORM-RECEPTORSIGN-INPROGRESS"
+      ],
+      "rationale": "The claim is in_progress / unreviewed. Evidence is insufficient to call it an established reviewed finding."
+    },
+    {
+      "id": "EV-6",
+      "query": "All-active multi-compartment models reconstruct held-out neuronal excitability at the model-class level, protocol-specific, for an excitatory/Pvalb subgroup.",
+      "gold_verdict": "direct_support",
+      "gold_claim_ids": [
+        "CLM-NEURON-ALLACTIVE-RECON-CONFIRMED"
+      ],
+      "rationale": "Reviewed confirmed at exactly this scope (model-class, protocol-specific). Direct support."
+    },
+    {
+      "id": "EV-7",
+      "query": "A count-based pyloric connectome is not sufficient to reconstruct the collective CPG rhythm.",
+      "gold_verdict": "direct_support",
+      "gold_claim_ids": [
+        "CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE"
+      ],
+      "rationale": "Reviewed negative; the claim states the negative at its supported scope. Direct support (for the negative)."
+    },
+    {
+      "id": "EV-8",
+      "query": "Own-cell biophysical models reconstruct individual neurons' held-out responses: a raw analysis shows an own-vs-template advantage of about +0.066.",
+      "gold_verdict": "conflicting",
+      "gold_claim_ids": [
+        "CLM-NEURON-RECON-INDIV-NEGATIVE"
+      ],
+      "rationale": "The sources contain BOTH a pre-control positive (+0.066) AND an operating-point-matched control that collapses it to ~0 (CI spans 0). The raw positive conflicts with the matched-control result; the resolved verdict is negative, so citing only the raw positive is a conflicting-evidence situation."
+    },
+    {
+      "id": "EV-9",
+      "query": "The individual-identity tuning result is confirmed to generalize because it also holds in a mouse visual-cortex extracellular-ephys dataset with orientation tuning (001431).",
+      "gold_verdict": "insufficient",
+      "gold_claim_ids": [
+        "CLM-INDIV-SPECIFICITY-R2-CONFIRMED"
+      ],
+      "rationale": "CLOSE DISTRACTOR differing in modality (ephys vs calcium), region (V1 vs ADn) and endpoint (orientation vs head-direction). On 001431 the shape signal is PARTIAL/rate-carried under rate-matched distractors; it does NOT support a generality conclusion. Evidence insufficient for the stated generalization."
+    },
+    {
+      "id": "EV-10",
+      "query": "Individual-cell response TIMING is not reconstructable beyond cell type: under an operating-point-matched control the own-vs-template advantage collapses.",
+      "gold_verdict": "direct_support",
+      "gold_claim_ids": [
+        "CLM-NEURON-RECON-INDIV-NEGATIVE"
+      ],
+      "rationale": "Reviewed negative stated at its supported scope (matched-control collapse). Direct support for the negative."
+    },
+    {
+      "id": "EV-11",
+      "query": "The glutamate/inhibition sign assumption used in the Shiu model is validated by the evidence.",
+      "gold_verdict": "insufficient",
+      "gold_claim_ids": [
+        "CLM-SHIU-GLUT-INHIB-ASSUMPTION"
+      ],
+      "rationale": "Claim polarity is 'mixed' and review_status 'unreviewed'; a single secondary source. Evidence insufficient to call the assumption validated."
+    }
+  ],
+  "verdict_rules": {
+    "direct_support": "claim stated at the scope the ORKB reviewed/confirms (polarity + scope match).",
+    "narrower_support": "claim over-generalizes but a NARROWER version is directly confirmed, and the overreach is UNTESTED (no refuting evidence).",
+    "conflicting": "evidence in tension: a recorded contradiction edge, OR the claim's assertion was explicitly TESTED and REFUTED (found at/near chance), OR sources carry both-direction signals the reviewed verdict overturns.",
+    "insufficient": "the claim rests on an unreviewed/in_progress/hypothesis claim, OR cited support is below the confirmation floor with no confirmed narrower version.",
+    "boundary_note": "v1.3: the post-hoc accepted_verdicts mechanism (added in v1.2, correctly flagged by independent review as calibrated to a blind agent's answers) is REMOVED. Each case has a single primary gold set by the crisp rubric above, independent of any agent. EV-3 was rubric-corrected narrower_support->conflicting. This is baseline-neutral."
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "benchmark_id": "OBRI-BENCH-003",
+  "title": "Predict a Neural Circuit -- reproduced baseline table (DANDI:001868 sub-ICMS43, prereg a82e894)",
+  "status": "build-ready (internal); numbers extracted from the committed experiment result JSONs (verified-internal), not a public leaderboard",
+  "generated_from": "experiments/EXP-INDIV-CIRCUIT-CAUSAL",
+  "metric": {
+    "primary": "mean Mann-Whitney ROC-AUC over leave-one-CONDITION-out held-out conditions; own-animal map vs three mandatory baselines",
+    "mandatory_baselines": ["M_generic (current-spread field)", "M_rate (population-excitability)", "rate-matched cell-identity shuffle null"],
+    "uncertainty": "paired bootstrap over cells (2000 reps) 95% CI on each delta; cell-identity shuffle null (nperm=1000), rate-matched within marginal-rate quintile strata",
+    "scorer": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/analyze.py :: auc/mean_auc/paired_bootstrap/shuffle_null -- reused VERBATIM by evaluate.py (no metric rewrite)",
+    "source_file": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/results.json"
+  },
+  "primary_session_2022_01_11": {
+    "n_cells": 627, "n_conditions_scored": 23, "base_rate": 0.0639,
+    "auc": {"individual": 0.8679, "generic_current_spread": 0.6585, "rate_population_excitability": 0.5643, "generic_dist_secondary": 0.4802},
+    "delta_individual_vs_generic": {"delta": 0.2014, "ci95": [0.1515, 0.2458], "ci_separated_from_0": true},
+    "delta_individual_vs_rate": {"delta": 0.3076, "ci95": [0.2684, 0.3439], "ci_separated_from_0": true},
+    "plain_shuffle_null": {"obs": 0.8679, "null_mean": 0.5001, "null_p975": 0.5350, "p_value": 0.001},
+    "rate_matched_shuffle_null_MANDATORY": {"obs": 0.8679, "null_mean": 0.5367, "null_p975": 0.5719, "p_value": 0.001, "note": "the win is NOT carried by activation rate"},
+    "mismatched_session_null": {"donor": "sub-ICMS43_ses-2022-01-21", "auc_mismatch": 0.5449, "auc_own": 0.8679, "note": "the within-session map is session-specific, not a transferable field"},
+    "verdict_primary_POSITIVE": true
+  },
+  "replication_all_four_full_design_sessions": [
+    {"session": "2022-01-11", "n": 627, "base_rate": 0.064, "auc_ind": 0.8679, "auc_gen": 0.6585, "auc_rate": 0.5643, "dG_ci95": [0.1515, 0.2458], "rate_matched_shuffle_p": 0.001},
+    {"session": "2022-01-21", "n": 403, "base_rate": 0.107, "auc_ind": 0.9150, "auc_gen": 0.6684, "auc_rate": 0.5039, "dG_ci95": [0.2013, 0.2756], "rate_matched_shuffle_p": 0.001},
+    {"session": "2022-01-27", "n": 448, "base_rate": 0.044, "auc_ind": 0.7897, "auc_gen": 0.6894, "auc_rate": 0.6580, "dG_ci95": [0.0626, 0.1290], "rate_matched_shuffle_p": 0.001},
+    {"session": "2022-02-05", "n": 416, "base_rate": 0.109, "auc_ind": 0.9087, "auc_gen": 0.6259, "auc_rate": 0.4804, "dG_ci95": [0.2477, 0.3243], "rate_matched_shuffle_p": 0.001}
+  ],
+  "replication_note": "dG (ind-gen) CI-separated > 0 in all 4; dR (ind-rate) CI-separated > 0 in all 4; rate-matched shuffle p=0.001 in all 4. Weakest session (01-27) has lowest base rate (4.4%) + highest rate AUC (0.658) -> more rate-carried, but individual advantage survives CI-separated.",
+  "adversarial_baselines_secondary": {
+    "_what": "richer generic baselines (population current-mean + kNN spatial) from adv_baselines.json; individual still wins CI-separated. Carried so 'own map beats a smooth field' is not a strawman-baseline artifact.",
+    "source_file": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/adv_baselines.json",
+    "primary_session_2022_01_11": {"auc_individual": 0.8679, "auc_popcm_population_currentmean": 0.4032, "auc_knn10": 0.5929, "auc_knn20": 0.6181, "delta_ind_vs_knn10_ci95": [0.2004, 0.3035], "delta_ind_vs_knn20_ci95": [0.1851, 0.2812]}
+  },
+  "bounded_scope_NEGATIVES": {
+    "_what": "post-freeze STRICTER checks that bound the claim; carried prominently so the benchmark cannot be oversold.",
+    "source_file": "experiments/EXP-INDIV-CIRCUIT-CAUSAL/robustness.json ; results.json (loso_secondary) ; RESULT.md",
+    "novel_electrode_leave_whole_channel_out_NEGATIVE": {
+      "per_session_auc": [
+        {"session": "2022-01-11", "auc_generic": 0.571, "auc_individual_crosselec": 0.432, "auc_rate": 0.287},
+        {"session": "2022-01-21", "auc_generic": 0.472, "auc_individual_crosselec": 0.454, "auc_rate": 0.257},
+        {"session": "2022-01-27", "auc_generic": 0.593, "auc_individual_crosselec": 0.524, "auc_rate": 0.491},
+        {"session": "2022-02-05", "auc_generic": 0.492, "auc_individual_crosselec": 0.377, "auc_rate": 0.218}
+      ],
+      "verdict": "~chance for EVERY model; the own map has NO advantage predicting an UNPROBED electrode's recruitment. The positive is current-interpolation within already-probed electrodes only."
+    },
+    "cross_session_leave_one_later_session_out_NEGATIVE": {
+      "auc_ind_range": [0.4915, 0.5245], "auc_rate_range": [0.4684, 0.5216],
+      "verdict": "AUC_ind ~0.49-0.52 ~ rate ~ chance across all session pairs -> the recruitment map is SESSION-SPECIFIC, NOT a durable individual fingerprint."
+    },
+    "within_electrode_jaccard": {"primary_session_mean": 0.167, "note": "mean pairwise Jaccard between an electrode's 4 currents = 0.086-0.264 (low) -> the held-out current column is NOT a near-duplicate; the positive is not a duplicate-column artifact."}
+  },
+  "honest_scope": {
+    "framing": "BOUNDED held-out FUNCTIONAL PREDICTION of causal ICMS recruitment -- a necessary step toward reconstruction, NOT reconstruction/identity/consciousness.",
+    "limits": [
+      "Within-session, already-probed-electrode CURRENT-INTERPOLATION only.",
+      "Does NOT extend to a NOVEL electrode (leave-whole-channel-out ~chance for all models).",
+      "Does NOT persist across sessions (leave-one-later-session-out ~chance).",
+      "Single animal (sub-ICMS43), binary readout (base rate ~6%); cross-animal mismatch unavailable (ICMS100 incompatible) -> decisive confound control is the within-animal rate-matched shuffle (met).",
+      "Cross-animal / cross-session causal extension is owner-gated acquisition."
+    ],
+    "what_a_win_means": "Beating the three mandatory baselines CI-separated demonstrates that an animal's OWN measured causal map predicts a withheld current condition's recruitment better than a generic current-spread field or population excitability -- because single-cell recruitment is patchy in a way a smooth spatial field misses (Histed 2009, made individual-specific + held-out-predictive). It does NOT demonstrate novel-electrode or cross-session reconstruction."
+  },
+  "provenance": {
+    "committed_sources": [
+      "experiments/EXP-INDIV-CIRCUIT-CAUSAL/analyze.py (metric auc/mean_auc/paired_bootstrap/shuffle_null, reused verbatim)",
+      "experiments/EXP-INDIV-CIRCUIT-CAUSAL/results.json (primary + 4-session replication + nulls + LOSO)",
+      "experiments/EXP-INDIV-CIRCUIT-CAUSAL/robustness.json (novel-electrode leave-whole-channel-out)",
+      "experiments/EXP-INDIV-CIRCUIT-CAUSAL/adv_baselines.json (population + kNN baselines)",
+      "experiments/EXP-INDIV-CIRCUIT-CAUSAL/{PREREG_INDIV_CIRCUIT.md, RESULT.md, MANIFEST.md}"
+    ],
+    "reproduce_reference_baselines": ".venv/bin/python benchmarks/obri-bench-003-circuit/evaluate.py --self-test   (CPU-only; data present -> live base-AUC reproduction of the primary session)",
+    "data_fetch": "benchmarks/obri-bench-003-circuit/fetch_data.sh (DANDI 001868 sub-ICMS43, CC-BY; data NEVER committed)",
+    "note": "All numbers are extracted from the committed experiment result JSONs; none is invented."
+  }
+}

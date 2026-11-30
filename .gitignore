@@ -1,0 +1,11 @@
+data/
+data/raw/
+__pycache__/
+*.pyc
+*.nwb
+*.mat
+*.h5
+*.hdf5
+.wrangler
+.env*
+.DS_Store

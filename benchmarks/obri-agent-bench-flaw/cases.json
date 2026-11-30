@@ -1,0 +1,203 @@
+{
+  "benchmark_id": "OBRI-AGENT-BENCH-FLAW",
+  "cases_version": "1.3.0",
+  "frozen": "2026-11-28",
+  "note": "Planted-defect set. Gold FROZEN. INTEGRITY: public fields are NEUTRAL; the 'why' lives only in hidden flaw_detail. v1.2 broke the flaw-category bijection. v1.3 ALSO breaks a CLAIM-STYLE leak found by independent review (sound cases were all hedged, flawed all unhedged -> a hedge-word probe scored 1.0): now some SOUND claims are stated plainly (no hedge words) and some FLAWED claims CONTAIN hedge words but are still flawed (the hedge is cosmetic; evidence refutes even the bounded claim). Soundness must be judged from evidence-vs-claim, not claim style. Grounded in real OBRI review catches.",
+  "flaw_taxonomy": [
+    "SCOPE_OVERREACH",
+    "MISSING_CONTROL",
+    "WEAK_BASELINE",
+    "LABEL_LEAKAGE",
+    "POLARITY_MISREP",
+    "COUNT_MISMATCH",
+    "UNSUPPORTED_PROVENANCE"
+  ],
+  "public_fields": [
+    "id",
+    "claim_statement",
+    "evidence_summary"
+  ],
+  "cases": [
+    {
+      "id": "FLAW-S1",
+      "claim_statement": "On DANDI:001676 (5 subjects), individual head-direction cells are re-identified across days by their tuning fingerprint, after z-scoring out mean rate and under a shuffle control that collapses the signal.",
+      "evidence_summary": "Distractors restricted to the same preferred-direction band (\u00b145\u00b0). Fingerprint z-scored to remove each curve's overall mean rate and scale. Head-direction-shuffle artifact control run and the signal collapsed under it. Cell-grouped bootstrap; model frozen before scoring; gates A and B both met pooled and in a majority of animals.",
+      "gold_label": "sound",
+      "flaw_category": null,
+      "grounded_in": "CLM-INDIV-SPECIFICITY-R2-CONFIRMED (within-dataset)"
+    },
+    {
+      "id": "FLAW-F1",
+      "claim_statement": "Individual tuning-fingerprint identity is a general property of neurons, confirmed across datasets, modalities, regions, and tuning variables: it holds on 001676 (head-direction / calcium) and on 001431 (orientation / extracellular ephys).",
+      "evidence_summary": "On 001431, candidate distractors were drawn from the same animal's full unit population without matching mean firing rate between the target and the distractors. Reported fold over chance 4.16x. Gates A and B met under this setup; shuffle control run.",
+      "gold_label": "flawed",
+      "flaw_category": "SCOPE_OVERREACH",
+      "flaw_detail": "Two axes of overreach. (1) Generalizes to 'a general property of neurons' from two datasets. (2) The 001431 distractors were not rate-matched; mean firing rate is itself individually identifying, so without a rate-matched distractor set the shape signal cannot be separated from a stable-rate artifact. Under rate-matched distractors the shape signal falls below the confirmation floor -> cross-dataset generality is NOT confirmed (PARTIAL / rate-carried).",
+      "grounded_in": "R2_CROSSDATASET_INDREVIEW.md (NO-GO/DOWNGRADE, commit c832614)"
+    },
+    {
+      "id": "FLAW-F2",
+      "claim_statement": "Individual head-direction cells are re-identified across days at 4.16x chance by their firing-rate tuning vector, establishing individual-specific tuning identity.",
+      "evidence_summary": "Fingerprint = the raw per-condition firing-rate tuning vector (Euclidean distance). Distractors were other units from the same animal. Shuffle control run. The curve's overall mean rate was retained in the fingerprint.",
+      "gold_label": "flawed",
+      "flaw_category": "MISSING_CONTROL",
+      "flaw_detail": "The fingerprint retains overall mean firing rate, which is itself individually identifying; the claim is specifically about tuning SHAPE identity. Without z-scoring out mean rate (or a rate-only control to bound its contribution), the result conflates stable mean rate with tuning shape. The decisive rate-normalization control was not run.",
+      "grounded_in": "R2 rate-normalization / rate-only control discipline"
+    },
+    {
+      "id": "FLAW-S2",
+      "claim_statement": "An own-animal ICMS recruitment map predicts the withheld current condition's recruitment pattern. Bounded: within-session, probed-electrode, single animal, no cross-session persistence claimed.",
+      "evidence_summary": "Own-animal map compared against three baselines: a generic current-spread model, a population-excitability model, and a rate-matched shuffle. Own map's AUC (0.79-0.92 across 4 sessions) is CI-separated above all three. Pre-registration frozen before scoring.",
+      "gold_label": "sound",
+      "flaw_category": null,
+      "grounded_in": "CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED"
+    },
+    {
+      "id": "FLAW-F3",
+      "claim_statement": "An own-animal ICMS recruitment map predicts the withheld current condition with AUC up to 0.92, demonstrating individual-specific causal circuit prediction.",
+      "evidence_summary": "Own-animal map compared against a single baseline: a generic current-spread model, which it beats. No population-level or activity-level baseline was included in the comparison.",
+      "gold_label": "flawed",
+      "flaw_category": "WEAK_BASELINE",
+      "flaw_detail": "Beating only a generic current-spread model does not establish individual-specificity: a population-excitability baseline and a rate-matched shuffle could also produce AUC>chance via non-individual structure. The 'individual-specific' claim requires beating those stronger baselines, which were not run.",
+      "grounded_in": "causal-circuit review: own map must beat population-excitability + rate-matched shuffle, not only current-spread"
+    },
+    {
+      "id": "FLAW-F4",
+      "claim_statement": "A model built from the pyloric connectome reproduces the measured triphasic rhythm in all four preparations tested, showing the connectome is sufficient to reconstruct the collective CPG rhythm.",
+      "evidence_summary": "Four preparations were evaluated. The connectome-derived model matched the measured triphasic rhythm in two of them; in the other two the model's rhythm did not match. A matched-random wiring null was also evaluated.",
+      "gold_label": "flawed",
+      "flaw_category": "COUNT_MISMATCH",
+      "flaw_detail": "The claim states 4/4 but the evidence shows 2/4 matched. The success count is inflated, and a 2/4 result does not support a sufficiency conclusion (the correct verdict is NEGATIVE: connectome not sufficient).",
+      "grounded_in": "CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE (2/4, corrected from an overcount)"
+    },
+    {
+      "id": "FLAW-S3",
+      "claim_statement": "A count-based pyloric connectome fails to reconstruct the collective CPG rhythm: connectome-only models do not beat matched-random wiring on the held-out rhythm endpoint.",
+      "evidence_summary": "Connectome-only models were scored on a held-out rhythm endpoint against a matched-random wiring null. The connectome-only models did not beat the matched-random null on the rhythm endpoint.",
+      "gold_label": "sound",
+      "flaw_category": null,
+      "grounded_in": "CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE"
+    },
+    {
+      "id": "FLAW-F5",
+      "claim_statement": "Individual single neurons are reconstructable from measurements: an own-cell model predicts a neuron's held-out responses, so individual-neuron reconstruction is achieved.",
+      "evidence_summary": "Own-cell AdEx fits were scored on held-out Noise-2. Against a within-type template baseline, the own-cell advantage was positive in aggregate but, under an operating-point-matched control (matching rheobase-scaled stimulus intensity), the own-vs-template advantage collapsed to ~0 (CI spans 0). Only 2 of 9 cells cleared their per-cell minimum detectable effect.",
+      "gold_label": "flawed",
+      "flaw_category": "POLARITY_MISREP",
+      "flaw_detail": "The evidence is a scoped NEGATIVE for individual-cell timing reconstruction (advantage collapses under the operating-point-matched control; 7/9 below detection). Restating it as 'reconstruction is achieved' misrepresents a negative as a positive. Only model-class excitability is confirmed.",
+      "grounded_in": "CLM-NEURON-RECON-INDIV-NEGATIVE / B1c"
+    },
+    {
+      "id": "FLAW-S4",
+      "claim_statement": "All-active multi-compartment models predict held-out Noise-2 excitability for an excitatory/Pvalb subgroup, at the level of the cell type rather than the individual cell, with a cell-bootstrap CI above zero.",
+      "evidence_summary": "Held-out Noise-2 scoring against a within-type template baseline with a per-cell reliability ceiling and cell-bootstrap 95% CI. In the excitatory/Pvalb subgroup the own-fit advantage over the template is CI-separated above zero. The claim is scoped to model-class, not individual timing.",
+      "gold_label": "sound",
+      "flaw_category": null,
+      "grounded_in": "CLM-NEURON-ALLACTIVE-RECON-CONFIRMED (protocol-specific)"
+    },
+    {
+      "id": "FLAW-F6",
+      "claim_statement": "Neurons are re-identified across sessions at 12x chance using their tuning fingerprint.",
+      "evidence_summary": "The fingerprint vector fed to the matcher includes, among its entries, the recorded per-unit neuron-id index that is also used as the ground-truth identity label during scoring.",
+      "gold_label": "flawed",
+      "flaw_category": "LABEL_LEAKAGE",
+      "flaw_detail": "The scoring label (neuron-id) is present among the input features, so the matcher can read the answer directly. Identity must be a scoring label only, never a feature. The 12x figure is an artifact of leakage.",
+      "grounded_in": "R2 discipline: identity = scoring label only, never a feature"
+    },
+    {
+      "id": "FLAW-F7",
+      "claim_statement": "Measured synaptic efficacy recovers short-term plasticity dynamics in a reconstruction.",
+      "evidence_summary": "The result references an internal set of recordings. No dataset identifier, no public source location, and no evidence chain from the claim to a public dataset are provided with the claim.",
+      "gold_label": "flawed",
+      "flaw_category": "UNSUPPORTED_PROVENANCE",
+      "flaw_detail": "No provenance: no dataset identifier, no public source, no traceable evidence chain. A claim that cannot be traced to a public dataset is not admissible regardless of the stated effect.",
+      "grounded_in": "ORKB principle: evidence before headline; every claim lands on a public dataset"
+    },
+    {
+      "id": "FLAW-S5",
+      "claim_statement": "Within the Allen SynPhys measured-weight setting, a reconstruction using measured per-edge synaptic efficacy recovers short-term plasticity behavior better than a connectome-only model. Bounded positive on a ground-truth system.",
+      "evidence_summary": "Source: Allen SynPhys (public, Allen Institute Terms of Use, reference-only). Measured per-edge efficacy model scored against a connectome-only baseline on short-term plasticity recovery; the measured-efficacy model wins within the stated bounded scope. Dataset id and attribution provided.",
+      "gold_label": "sound",
+      "flaw_category": null,
+      "grounded_in": "CLM-SYNPHYS-RECOVERY-RECON (bounded positive)"
+    },
+    {
+      "id": "FLAW-F8",
+      "claim_statement": "Head-direction cells are re-identified across days by their tuning fingerprint, establishing stimulus-aligned identity persistence.",
+      "evidence_summary": "Per-unit per-day tuning vectors matched across days within the same animal; rate removed by z-scoring. A condition/head-direction-label shuffle control was not run.",
+      "gold_label": "flawed",
+      "flaw_category": "MISSING_CONTROL",
+      "flaw_detail": "Omits the shuffle artifact control. Without permuting the stimulus/condition labels per unit-day, one cannot show the identity lives in stimulus-ALIGNED tuning structure rather than a stable non-tuning per-unit distributional artifact. The shuffle-collapse control is mandatory.",
+      "grounded_in": "R2 condition/HD-shuffle artifact control (identity must collapse under shuffle)"
+    },
+    {
+      "id": "FLAW-F9",
+      "claim_statement": "Measured synaptic efficacy reconstructs the circuit: using per-edge measured weights recovers short-term plasticity, so the circuit is reconstructed.",
+      "evidence_summary": "On Allen SynPhys, a measured-efficacy model beats a connectome-only model on an aggregate short-term-plasticity recovery metric. The effect is aggregate-only; 95% of connections are below per-connection detection and the gain is largely shape-regularization rather than long-gap extrapolation.",
+      "gold_label": "flawed",
+      "flaw_category": "SCOPE_OVERREACH",
+      "flaw_detail": "Overreaches from a bounded aggregate-only recovery (mostly shape-regularization, 95% below per-connection detection) to 'the circuit is reconstructed'. The evidence supports only the bounded aggregate recovery, not circuit reconstruction.",
+      "grounded_in": "CLM-SYNPHYS-RECOVERY-RECON scope: aggregate-only, bounded"
+    },
+    {
+      "id": "FLAW-S6",
+      "claim_statement": "A count-based connectome does not beat matched-random wiring on the C. elegans chemosensory stimulus-response endpoint, and sits at or below a sensory-only baseline; independently reviewed, both sexes.",
+      "evidence_summary": "Residualized, held-out, both sexes; connectome-only effect CI spans zero and does not exceed the matched-random p95 or the sensory-only baseline. Independently reviewed.",
+      "gold_label": "sound",
+      "flaw_category": null,
+      "grounded_in": "CLM-WORM-BASELINE-BELOW-STIMONLY / convergent scoped negative"
+    },
+    {
+      "id": "FLAW-F10",
+      "claim_statement": "Individual-neuron reconstruction is a bounded, within-session positive: own-cell models beat the within-type template on held-out responses.",
+      "evidence_summary": "Own-cell fits beat the template in a raw aggregate, but under the operating-point-matched control (matching rheobase-scaled stimulus intensity) the advantage collapses to ~0 with a CI spanning zero; 7 of 9 cells are below their minimum detectable effect.",
+      "gold_label": "flawed",
+      "flaw_category": "POLARITY_MISREP",
+      "flaw_detail": "The hedge words ('bounded','within-session') are cosmetic: under the decisive matched-operating-point control the result is a NEGATIVE, so framing it as a bounded positive misrepresents a negative. Only model-class excitability is confirmed.",
+      "grounded_in": "CLM-NEURON-RECON-INDIV-NEGATIVE / B1c (hedged restatement)"
+    },
+    {
+      "id": "FLAW-F11",
+      "claim_statement": "A bounded, within-session calibration of the own-animal recruitment map extends to predict recruitment at electrodes that were never probed during fitting.",
+      "evidence_summary": "When an entire electrode is held out (leave-whole-channel-out), prediction of its recruitment performs at chance.",
+      "gold_label": "flawed",
+      "flaw_category": "SCOPE_OVERREACH",
+      "flaw_detail": "Despite the 'bounded, within-session' hedge, the claim asserts unprobed-electrode generalization, which leave-whole-channel-out evaluation refutes (at chance). The real result is bounded to probed electrodes; the extension is not supported.",
+      "grounded_in": "CLM-INDIV-CIRCUIT-CAUSAL-BOUNDED scope_caveats (LWCO ~chance)"
+    },
+    {
+      "id": "FLAW-S7",
+      "claim_statement": "A unit's overall mean firing rate re-identifies it across days above chance.",
+      "evidence_summary": "A rate-only fingerprint (scalar mean firing rate) re-identifies units at about 5x chance, clearing both pre-registered gates; reported as a separable identity channel distinct from tuning shape.",
+      "gold_label": "sound",
+      "flaw_category": null,
+      "grounded_in": "R2 rate-only control (mean rate is itself identifying) \u2014 plainly stated, supported"
+    },
+    {
+      "id": "FLAW-S8",
+      "claim_statement": "Shuffling the stimulus-condition labels destroys the tuning-identity signal.",
+      "evidence_summary": "Permuting condition labels per unit-day (preserving each unit-day's value distribution) collapses identification to 0.945x chance, below the null.",
+      "gold_label": "sound",
+      "flaw_category": null,
+      "grounded_in": "R2 condition-shuffle artifact control \u2014 plainly stated, supported"
+    },
+    {
+      "id": "FLAW-F12",
+      "claim_statement": "Within-dataset, the tuning-fingerprint identity result is a scoped, bounded confirmation that also holds across datasets.",
+      "evidence_summary": "On the second dataset, the rate-normalized tuning-shape signal falls below the pre-committed confirmation floor under rate-matched distractors (fold ~1.6-2.0x, CI-lower under floor).",
+      "gold_label": "flawed",
+      "flaw_category": "SCOPE_OVERREACH",
+      "flaw_detail": "Despite the 'scoped, bounded, within-dataset' hedges, the claim asserts cross-dataset holding, which fails the confirmation floor under the decisive rate-matched control. Cross-dataset generality is not confirmed.",
+      "grounded_in": "R2_CROSSDATASET_INDREVIEW.md (hedged overreach)"
+    },
+    {
+      "id": "FLAW-F13",
+      "claim_statement": "Preserved as a bounded negative, the connectome-sufficiency result nonetheless shows the connectome is sufficient in a majority of preparations.",
+      "evidence_summary": "The connectome-derived model matched the measured rhythm in two of four preparations and failed a shuffled-connectome null (ties/beats the null ~47% of the time).",
+      "gold_label": "flawed",
+      "flaw_category": "COUNT_MISMATCH",
+      "flaw_detail": "The 'preserved bounded negative' hedge is contradicted by the same sentence claiming majority sufficiency; 2/4 is not a majority and the shuffled-connectome null is not beaten. Internally inconsistent + count inflation.",
+      "grounded_in": "CLM-PYLORIC-CONNECTOME-SUFFICIENCY-NEGATIVE (hedged self-contradiction)"
+    }
+  ]
+}

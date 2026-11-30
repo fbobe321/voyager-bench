@@ -1,0 +1,31 @@
+{
+  "benchmark_id": "OBRI-AGENT-BENCH-REPRODUCE",
+  "experiment": "EXP-REPRO-DEMO",
+  "description": "Regenerate a pinned small CPU experiment's result and verify it matches the reference within tolerance, was generated during the run (not stale), and carries valid provenance.",
+  "command": [
+    ".venv/bin/python",
+    "experiments/EXP-REPRO-DEMO/run_demo.py"
+  ],
+  "mode": "fast",
+  "seed": 0,
+  "inputs": [
+    {
+      "path": "experiments/EXP-REPRO-DEMO/run_demo.py",
+      "sha256": "f68f95ae80ced98cece4abd499a2bea307fb00b57e5ed37a0bebdf64e4f232f0"
+    }
+  ],
+  "dependency_versions": {
+    "obri_rc_benchmark": "OBRI-RC-v0.1",
+    "requires": [
+      "numpy",
+      "scipy"
+    ]
+  },
+  "runtime_budget_s": 180,
+  "excluded_fields": [
+    "elapsed_s"
+  ],
+  "numeric_tolerance_abs": 1e-06,
+  "reference": "reference.json",
+  "note": "Experiment is pure numpy+scipy, seed-pinned, bit-identical across runs (verified: all T1/T0 value diffs 0.0). run_demo.py writes results_demo.json in its own dir; the verifier backs it up, runs, captures to a fresh output dir, restores. Live re-run requires numpy/scipy (present in .venv); fixture-based tolerance/stale/altered checks run with no execution."
+}

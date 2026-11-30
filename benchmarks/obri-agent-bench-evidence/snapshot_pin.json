@@ -1,0 +1,10 @@
+{
+  "pinned_snapshot": "orkb/portable/snapshot/orkb_snapshot.sqlite",
+  "json_mirror": "orkb/portable/snapshot/orkb_snapshot.json",
+  "schema_version": "1.0",
+  "source_commit": "676e0ed",
+  "generated_at": "2026-11-28",
+  "sqlite_sha256": "541a0a6c70ac6a26e45569069f7205ed8c787fb921c5c094507608a848acbd14",
+  "scope": "Local portable ORKB snapshot (public-safe). 12 claims, claim_source rows {claim_id,path,locator,commit_hash}, provenance_edge {cites,contradicts,evidenced_by,primary_source,uses}. The authoritative live PostgreSQL re-export is owner-gated (gate F); this benchmark uses the committed local snapshot and pins its hash. Snapshot age at freeze: generated 2026-11-28 (same day).",
+  "live_export_status": "GATED (owner token, gate F) — benchmark runs against the pinned local snapshot"
+}
