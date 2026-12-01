@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "voyager-bench/voyager-ibl-recon/ibl_recon_submission.schema.json",
+  "title": "Voyager IBL-RECON benchmark submission manifest (VOYAGER-IBL-RECON-001)",
+  "description": "Submission manifest for VOYAGER-IBL-RECON-001 (IBL Brain-Wide Map population / single-trial neural reconstruction; co-smoothing bits/spike). This schema is DOCUMENTATION; the OPERATIONAL gate is benchmarks/toolkit/validate_submission.py run VERBATIM against benchmarks/toolkit/submission_manifest.schema.json. To keep that verbatim validator passing, the TOP LEVEL mirrors the toolkit manifest exactly (additionalProperties:false) and the IBL-RECON-specific fields live INSIDE model (which allows additional properties). The validator's hard leakage gate checks leakage_declaration.held_out_targets_read == false, so that field is REQUIRED here and MUST be false (it is the held-out neurons' TEST spike counts -- the target). The validator grants at most 'format-validated' and never re-runs the model. A real score requires a maintainer re-run of the ReconModel (fit / predict_rates) against the held-out neurons via evaluate.py. Public leaderboard publication is OWNER-GATED; scores are labelled 'open-data reproducibility' (DANDI:000409 is public CC-BY). HONEST FRAMING (binding): this is POPULATION / SINGLE-TRIAL reconstruction, NOT individual-specific reconstruction and NOT an individual fingerprint (that claim was DOWNGRADED by adversarial review).",
+  "type": "object",
+  "required": [
+    "manifest_version", "benchmark_id", "model",
+    "result_record", "scope_statement", "leakage_declaration", "verification"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "manifest_version": {"type": "string"},
+    "submission_id": {"type": "string", "description": "optional author-chosen id, e.g. SUB-<model>-<date>"},
+    "benchmark_id": {"type": "string", "const": "VOYAGER-IBL-RECON-001"},
+    "model": {
+      "type": "object",
+      "required": ["name", "architecture", "entry_point"],
+      "additionalProperties": true,
+      "properties": {
+        "name": {"type": "string"},
+        "architecture": {"type": "string", "description": "architecture CLASS; arbitrary (benchmark is architecture-neutral): reduced-rank-poisson / lfads / sequential-vae / transformer / ..."},
+        "training_method": {"type": "string"},
+        "entry_point": {"type": "string", "description": "repo-relative path to the ReconModel module exposing build() -> ReconModel. fit(pop_train, y_train) sees ONLY the z-scored smoothed held-in population + held-out neurons' TRAIN counts; predict_rates(pop_test) sees only the held-in population on the test fold and returns held-out-neuron Poisson rates. The held-out neurons' TEST counts (the target) are NEVER handed to the model."},
+        "deps": {"type": "object"}
+      }
+    },
+    "result_record": {
+      "type": "object",
+      "description": "self-reported standard result record (result_record.schema.json). FIDELITY (co-bps + bootstrap CI) and EFFICIENCY are SEPARATE sub-objects and MUST NOT be merged. self-reported != verified.",
+      "required": ["record_version", "metrics", "verification"],
+      "additionalProperties": true
+    },
+    "scope_statement": {
+      "type": "string",
+      "minLength": 10,
+      "description": "honest scope: population / single-trial neural reconstruction (co-smoothing bits/spike) on IBL BWM, 50 ms-binned stimulus-locked windows, reduced-rank linear latent regime, no connectome/weights. NOT individual-specific reconstruction, NOT a persistent individual fingerprint (that claim was DOWNGRADED by review); NOT new biology / identity / consciousness. Open-data reproducibility, NOT blind validation."
+    },
+    "leakage_declaration": {
+      "type": "object",
+      "required": ["held_out_targets_read", "held_out_test_counts_read", "held_out_neurons_in_latent", "split_seed_known", "note"],
+      "additionalProperties": true,
+      "properties": {
+        "held_out_targets_read": {"type": "boolean", "description": "MUST be false. The toolkit validator's hard leakage gate checks THIS field. It is the held-out neurons' TEST spike counts (the co-smoothing target); the scorer never hands them to the model."},
+        "held_out_test_counts_read": {"type": "boolean", "description": "MUST be false: mirror of held_out_targets_read for IBL-RECON clarity (the model never reads the held-out neurons' test-fold counts)."},
+        "held_out_neurons_in_latent": {"type": "boolean", "description": "MUST be false: the held-out neurons are EXCLUDED from the held-in population representation; the latent is built from held-in units only."},
+        "readouts_train_trials_only": {"type": "boolean", "description": "SHOULD be true: per-neuron readouts are fit on TRAIN trials only, scored on the disjoint held-out fold."},
+        "split_seed_known": {"type": "boolean", "description": "the split is public (open-data reproducibility); set true and the score is labelled 'open-data reproducibility', NOT blind."},
+        "note": {"type": "string"}
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": true,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["self-reported", "format-validated", "re-run-internal", "community-reproduced", "independently-reproduced", "trusted-evaluated", "public-verified"],
+          "description": "author submits 'self-reported'; the automated gate grants 'format-validated'; only a maintainer re-run of the ReconModel upgrades beyond that."
+        },
+        "eval_mode": {
+          "type": "string",
+          "enum": ["open-data-reproducibility", "weakly-blind-secret-split"],
+          "description": "DANDI:000409 is public CC-BY, so the DEFAULT and honest label is open-data-reproducibility."
+        },
+        "data_present": {"type": "boolean"}
+      }
+    }
+  }
+}

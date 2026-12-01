@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "voyager-bench/voyager-msi/msi_submission.schema.json",
+  "title": "Voyager MSI benchmark submission manifest (VOYAGER-MSI-001)",
+  "description": "Submission manifest for VOYAGER-MSI-001. This schema is DOCUMENTATION; the OPERATIONAL gate is benchmarks/toolkit/validate_submission.py run VERBATIM against benchmarks/toolkit/submission_manifest.schema.json. To keep that verbatim validator passing, the TOP LEVEL mirrors the toolkit manifest exactly (additionalProperties:false, no top-level track) and the MSI-specific track/budget_k live INSIDE model (which allows additional properties). The validator's hard leakage gate checks leakage_declaration.held_out_targets_read == false, so that field is REQUIRED here and MUST be false (it is the TRUTH-half target). The validator grants at most 'format-validated' and never re-runs the model. A real score requires a maintainer re-run of the MSIModel (predict_efficacy / select_order) against the HELD truth-half targets via evaluate.py. Public leaderboard publication is OWNER-GATED; scores are labelled 'open-data reproducibility' (the Allen SynPhys DB is public) unless produced on the explicitly-caveated weakly-blind secret-split track.",
+  "type": "object",
+  "required": [
+    "manifest_version", "benchmark_id", "model",
+    "result_record", "scope_statement", "leakage_declaration", "verification"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "manifest_version": {"type": "string"},
+    "submission_id": {"type": "string", "description": "optional author-chosen id, e.g. SUB-<model>-<track>-<date>"},
+    "benchmark_id": {"type": "string", "const": "VOYAGER-MSI-001"},
+    "model": {
+      "type": "object",
+      "required": ["name", "architecture", "entry_point", "track"],
+      "additionalProperties": true,
+      "properties": {
+        "name": {"type": "string"},
+        "architecture": {"type": "string", "description": "architecture CLASS; arbitrary (benchmark is architecture-neutral): empirical-bayes / hierarchical / gbrt / matrix-completion / gnn / ..."},
+        "training_method": {"type": "string"},
+        "entry_point": {"type": "string", "description": "repo-relative path to the MSIModel module exposing build() -> MSIModel. fit(train) sees ONLY train-experiment allowed covariates + measurement-half repeats; predict_efficacy(conn,k) sees only the connection's own measurement-half trials; select_order(conns) is truth-free."},
+        "track": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "E"],
+          "description": "A Max-Fidelity@budget | B Min-Measurement@target | C Active-Selection | D Generalization | E Efficiency"
+        },
+        "budget_k": {
+          "type": ["integer", "null"],
+          "description": "Tracks A/B: the fixed measured-trials/connection budget (A: one of {1,2,5}) or omit/null for the per-connection-adaptive budget (B). null for C/D/E."
+        },
+        "deps": {"type": "object"}
+      }
+    },
+    "result_record": {
+      "type": "object",
+      "description": "self-reported standard result record (result_record.schema.json). FIDELITY (R^2 or f80 + exp-cluster CI) and EFFICIENCY are SEPARATE sub-objects and MUST NOT be merged. self-reported != verified.",
+      "required": ["record_version", "metrics", "verification"],
+      "additionalProperties": true
+    },
+    "scope_statement": {
+      "type": "string",
+      "minLength": 10,
+      "description": "honest scope: scalar first-pulse efficacy, mammalian cortex, detectable-only lower bound, estimation-theoretic; a quantification of the measurement-necessity result, NOT new biology, NOT reconstruction/identity; does not transfer to C. elegans."
+    },
+    "leakage_declaration": {
+      "type": "object",
+      "required": ["held_out_targets_read", "truth_half_read", "forbidden_covariates_used", "split_seed_known", "note"],
+      "additionalProperties": true,
+      "properties": {
+        "held_out_targets_read": {"type": "boolean", "description": "MUST be false. The toolkit validator's hard leakage gate checks THIS field. It is the same guarantee as truth_half_read (the TRUTH-half target is never read)."},
+        "truth_half_read": {"type": "boolean", "description": "MUST be false: the model never reads the held-out TRUTH-half trials (the target). Mirror of held_out_targets_read for MSI clarity."},
+        "forbidden_covariates_used": {"type": "boolean", "description": "MUST be false: no covariate derived from the pulse response (psp_amplitude, psc_amplitude, psp_rise_time, psp_decay_tau, dynamics)."},
+        "split_seed_known": {"type": "boolean", "description": "Blind-track submissions MUST be false (the trial-split seed + QC filter are server-secret). For open-data-reproducibility tracks the split is public; set true and the score is labelled 'open-data reproducibility', NOT blind."},
+        "eval_experiments_inspected": {"type": "boolean", "description": "SHOULD be false: EVAL experiments never entered method selection (dev/eval separation, G6)."},
+        "note": {"type": "string"}
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": true,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["self-reported", "format-validated", "re-run-internal", "community-reproduced", "independently-reproduced", "trusted-evaluated", "public-verified"],
+          "description": "author submits 'self-reported'; the automated gate grants 'format-validated'; only a maintainer re-run of the MSIModel upgrades beyond that."
+        },
+        "eval_mode": {
+          "type": "string",
+          "enum": ["open-data-reproducibility", "weakly-blind-secret-split"],
+          "description": "the data is public, so the DEFAULT and honest label is open-data-reproducibility; the weakly-blind track is defeatable by re-derivation from the public Allen DB and is a caveated secondary validation only."
+        },
+        "data_present": {"type": "boolean"}
+      }
+    }
+  }
+}

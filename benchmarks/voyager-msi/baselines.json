@@ -1,0 +1,99 @@
+{
+  "benchmark_id": "VOYAGER-MSI-001",
+  "title": "Minimum Sufficient Information (MSI) -- measured synaptic-efficacy reconstruction; reviewed reference baselines",
+  "status": "build-ready (internal); numbers are Voyager-re-run + INDEPENDENTLY REVIEWED (not a public leaderboard). Promotion to frozen/public is OWNER-GATED.",
+  "generated_from": [
+    "experiments/EXP-MSI-SYNPHYS/RESULT.md + results.json (EB fidelity + selection; R1 determinism-fixed deterministic table -- review-authoritative)",
+    "experiments/EXP-MSI-SYNPHYS-COMPETE/RESULT.md (two competitive attempts; DOWNGRADED/FALSIFIED by the appended independent adversarial review)",
+    "experiments/EXP-MSI-SELECT-RESOLVE/RESULT.md (Track-C resolution: effectively closed)"
+  ],
+  "metric": {
+    "fidelity": "reconstruction R^2 of held-out TRUTH-half mean log|first-pulse amp|; experiment-cluster bootstrap 95% CI; paired Delta vs EB at the SAME budget k",
+    "selection": "whole-map R^2-vs-f curve; f80 = fraction of connections to fully measure to reach 80% of the type->ceiling gap (lower = better)",
+    "determinism": "per-connection disjoint measurement/truth halves seeded by (SEED=20261130, sid); content-hashed frozen split (split.json); scorer refuses a hash mismatch",
+    "seed": 20261130, "dev_eval_seed": 90210, "nboot": 2000, "kfold": 5, "nmin_repeats": 20
+  },
+  "scope_binding": "scalar first-pulse log|amp| efficacy, mammalian cortex, detectable connections only (>=20 repeats = LOWER BOUND), estimation-theoretic -- a QUANTIFICATION of the measurement-necessity result, NOT new biology, NOT reconstruction/identity/consciousness; does NOT transfer to C. elegans.",
+
+  "fidelity_baselines_pooled_deterministic": {
+    "role": "Tracks A/B/D/E bars. Pooled, deterministic (review-authoritative EXP-MSI-SYNPHYS R0 table, after the PYTHONHASHSEED determinism fix).",
+    "population_null_global_mean": {"r2": 0.00, "ci95": [-0.005, -0.000], "role": "floor"},
+    "structural_only_distance": {"r2": 0.009, "ci95": [-0.002, 0.018], "role": "geometry buys ~nothing (sanity floor)"},
+    "type_informed_prior_cre_class": {"r2": 0.118, "ci95": [0.086, 0.152], "role": "THE PRIOR BAR TO BEAT"},
+    "measured_k1_raw_unshrunk": {"r2": -0.459, "ci95": [-0.659, -0.282], "role": "a single raw trial is worse than the mean"},
+    "EB_combined_k1": {"r2": 0.418, "ci95": [0.378, 0.454], "role": "Track A @ k=1 bar (null-prior variant ~0.394)", "note": "near-definitional (~ ICC_single*tau2/V ~0.40); reference fact, NOT an open competitive target. DO NOT headline."},
+    "EB_combined_k2": {"r2": 0.573, "ci95": [0.538, 0.605], "role": "Track A @ k=2"},
+    "EB_combined_k4": {"r2": 0.714, "ci95": [0.688, 0.735], "role": "Track B reaches R^2~0.70 at k~4"},
+    "EB_combined_k5": {"r2": 0.748, "ci95": [0.725, 0.767], "role": "Track A @ k=5 bar"},
+    "EB_combined_k12": {"r2": 0.846, "ci95": [0.831, 0.861], "role": "near-ceiling"},
+    "reliability_ceiling_full_meas_half": {"r2": 0.864, "ci95": [0.848, 0.878], "role": "FINITE-N CAP -- UNBEATEN (reliability ceiling / MDE wall)"},
+    "delta_EB_combined_minus_type_k1": {"delta": 0.299, "ci95": [0.261, 0.333], "note": "measured-over-type advantage; near-definitional -- do NOT headline as an open target"},
+    "per_sign_bars": {
+      "note": "excitatory / inhibitory (deterministic results.json, determinism-fixed split; for sign-split tracks)",
+      "type": [0.075, 0.161], "combined_k1": [0.405, 0.426], "combined_k5": [0.753, 0.738], "ceiling": [0.873, 0.851]
+    },
+    "determinism_caveat": "The original EXP-MSI-SYNPHYS run was non-reproducible (salted hash() split; R0). Fixed to a deterministic (SEED, sid) split. The numbers above are the deterministic realization; original-run equivalents are within bootstrap noise (type 0.118 / combined_k1 0.418 / combined_k5 0.748 / ceiling 0.864)."
+  },
+
+  "selection_baselines_track_C": {
+    "role": "Track C bars. f_T = fraction of connections to fully measure to reach T% of the type->ceiling gap (whole-map R^2). Lower = better.",
+    "random": {"f50": "0.5-0.6", "f80": 0.9, "interpretation": "blind measurement"},
+    "feasible_subclass_residual_variance_proxy": {"f50": "0.5-0.6", "f80_full_cohort": 0.9, "f80_eval": 0.8, "interpretation": "THE BAR A FEASIBLE SELECTOR MUST BEAT (not random)"},
+    "oracle_true_abs_y_minus_mu_type": {"f50": 0.2, "f80": 0.3, "interpretation": "analytical UPPER BOUND (uses truth; NOT reachable)"},
+    "competitive_status_COMPETE_review_authoritative": {
+      "B1_learned_covariate_selector": "beats RANDOM (EVAL AUC Delta +0.049 [+0.0155,+0.0798]) BUT TIES the feasible proxy head-to-head (EVAL AUC Delta(B1-feasible) +0.012 [-0.015,+0.039], frac_pos 0.81) -> FALSIFIED as a competitive win",
+      "feasible_proxy_vs_random": "the feasible proxy itself beats random (EVAL AUC Delta +0.037 [+0.003,+0.069])",
+      "conclusion": "Track C's bar is the FEASIBLE PROXY, not random; the oracle gap (f80 0.3 vs 0.9) remains OPEN and UNCLOSED"
+    }
+  },
+
+  "estimator_competitive_baseline_track_A_B_kge2": {
+    "role": "Track A/E k>=2 reference includes A1 (a modest ~+0.02-0.03 improvement a competitor must now EXCEED). k=1 stays at EB (unbeaten).",
+    "method": "A1_matched -- heteroscedastic matched-budget noise model (per-connection trial variance from the SAME k budgeted repeats, James-Stein shrunk, nu=6) vs EB; held-out EVAL",
+    "eval_table": [
+      {"k": 1, "EB_r2": 0.392, "A1_r2": 0.392, "delta_A1_minus_EB": 0.000, "status": "TIES BY CONSTRUCTION -- k=1 UNBEATEN"},
+      {"k": 2, "EB_r2": 0.547, "A1_r2": 0.576, "delta_A1_minus_EB": 0.029, "status": "beats (efficiency-only)"},
+      {"k": 5, "EB_r2": 0.731, "A1_r2": 0.755, "delta_A1_minus_EB": 0.024, "delta_ci95": [0.017, 0.032], "status": "beats, CI-sep (efficiency-only)"},
+      {"k": 12, "EB_r2": 0.833, "A1_r2": 0.840, "delta_A1_minus_EB": 0.007, "status": "beats (shrinking)"}
+    ],
+    "review_verdict": "DOWNGRADED -- real + leakage-clean but EFFICIENCY-ONLY at k>=2; fails the frozen k=1-AND-k=5 win rule (ties at k=1, which a matched-budget noise model CANNOT differ at). Keep as a scoped k>=2 efficiency result, NOT a competitive win."
+  },
+
+  "honest_negatives_first_class": {
+    "role": "Bounds a competitor should expect to hold; survive independent review as first-class results.",
+    "k1_estimator_unbeaten_matched_budget": "covariate-predicted single-trial noise does not help (EVAL Delta -0.036). Robust bound. (CLM-...-EB-K1-UNBEATEN, CONFIRMED)",
+    "covariate_prior_does_not_generalize_across_experiments": "a GBRT covariate prior's sign FLIPS across the dev/eval boundary (batch/prep structure); accessible covariates are an unreliable prior. The dev/eval split correctly caught A2's split-specific EVAL 'win'. (CLM-...-COVPRIOR-NO-GENERALIZE, CONFIRMED)",
+    "subset_sufficiency_bound_stands": "no feasible selector gives oracle-like savings; the efficacy map must be measured ~everywhere."
+  },
+
+  "track_C_resolution_EXP_MSI_SELECT_RESOLVE": {
+    "verdict": "EFFECTIVELY CLOSED as a compelling competition -- a tiny, leakage-clean, TYPE-STRUCTURAL beat of the proxy exists at full power, but it is NOT covariate-driven and does NOT approach the oracle.",
+    "test1_information_bound_spearman_vs_true_surprise": {
+      "proxy_subvar_rho": 0.045, "proxy_subvar_ci95": [-0.002, 0.090],
+      "oracle_rho": 1.0,
+      "signal_is_type_only": "gbrt_type rho +0.141, ridge_all +0.147; geometry Delta_rho -0.007 [-0.067,+0.052] ~NONE; intrinsic ephys Delta_rho +0.000 [-0.057,+0.058] ~NONE",
+      "nested_test_beyond_subclass_identity": "Delta_rho +0.039 [-0.012,+0.090] -> NOT CI-separated; accessible covariates add nothing beyond the subclass partition"
+    },
+    "test2_operational_track_C_f80": [
+      {"cut": "EVAL (345 exp, train=DEV)", "B1_auc_delta_vs_proxy": 0.015, "ci95": [-0.019, 0.036], "f80_selector_proxy_oracle": [0.8, 0.8, 0.3], "verdict": "TIE"},
+      {"cut": "FULL-power LOO (862 exp, leave-exp-out, held-out)", "B1_auc_delta_vs_proxy": 0.024, "ci95": [0.007, 0.041], "frac_pos": 1.0, "verdict": "tiny CI-sep beat"},
+      {"cut": "FULL in-sample (train=test)", "B1_auc_delta_vs_proxy": 0.118, "verdict": "INVALID (G6 in-sample optimism -- not counted)"}
+    ],
+    "interpretation": "at full power the feasible selector CI-separably beats the proxy by a TINY margin (+0.024 AUC) that is TYPE-STRUCTURAL (a marginally better subclass statistic -- subclass mean-|r| slightly beats subclass residual-variance) and does NOT close the oracle gap (oracle Delta ~+0.24, ~10x larger; f80 unmoved toward 0.3).",
+    "practical_note": "the proxy baseline is best stated as subclass mean-|r| (marginally stronger than subclass residual-variance). Track C = reproducible REFERENCE with near-zero competitive headroom + an OPEN invitation to beat the feasible proxy toward the oracle."
+  },
+
+  "track_C_framing": "NEGATIVE BASELINE = OPEN CHALLENGE. A feasible selector matching the subclass proxy (oracle unreached) is a BASELINE a competitor can attack, not a reason to delete the question. Track C is retained as an appropriately-scoped reference challenge: the honest baseline is 'feasible selectors to date ~= subclass proxy; oracle unreached', with an open, falsifiable invitation to CI-separably beat the feasible proxy toward the oracle (f80 0.3). A negative establishes the baseline + the competitor opportunity; it does NOT eliminate the question.",
+
+  "synthetic_arm_method_priors_NOT_biological": {
+    "source": "EXP-MSI-SYNTHETIC (engineering-feasibility, NOT biology -- do NOT use as a score bar)",
+    "findings": "no single modality-class suffices (min-sufficient 3-4/5 classes); structure+efficacy complementary (each alone negative); cost-aware greedy active selection beats random (AUC 0.71 vs 0.27) WHEN an accessible selector exists -- the empirical open question Track C exists to provoke (not yet answered positively on real data)."
+  },
+
+  "provenance": {
+    "note": "All numbers are extracted VERBATIM from the committed, independently-reviewed experiment result markdown/JSON. No number is recomputed or invented here. The DOWNGRADED (A1 k>=2 efficiency) and FALSIFIED (B1 selector) results are preserved faithfully with their review verdicts -- honesty is a feature of this benchmark.",
+    "regenerate_fidelity": "OBRI_DATA_DIR=<local Allen SynPhys release> python experiments/EXP-MSI-SYNPHYS/extract.py && python experiments/EXP-MSI-SYNPHYS/msi.py  (CPU, ~minutes)",
+    "regenerate_compete": "python experiments/EXP-MSI-SYNPHYS-COMPETE/extract_cov.py && python experiments/EXP-MSI-SYNPHYS-COMPETE/compete.py  (CPU, ~4 min)",
+    "vendored_scorer": "benchmarks/voyager-msi/scorer/msi.py (verbatim algorithm copy of experiments/EXP-MSI-SYNPHYS/msi.py)"
+  }
+}

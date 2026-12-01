@@ -1,0 +1,9 @@
+# Never commit any streamed/cached neural data or derived arrays (defensive)
+*.nwb
+*.h5
+*.hdf5
+*.npy
+*.npz
+cache/
+__pycache__/
+*.pyc

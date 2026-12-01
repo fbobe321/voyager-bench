@@ -136,6 +136,76 @@
       }
     },
     {
+      "id": "VOYAGER-MSI-001",
+      "family": "scientific",
+      "title": "Minimum Sufficient Information to Reconstruct Measured Synaptic Efficacy",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "What is the minimum sufficient measured information to reconstruct an individual circuit's per-connection synaptic efficacy above a cell-type prior, and can a method use (or choose which to acquire) that information better than the reviewed empirical-Bayes baseline?",
+      "inputs": null,
+      "target": null,
+      "metric": "held-out reconstruction R^2 of TRUTH-half mean log|first-pulse amp| under fixed measurement budgets (Tracks A/B/D), paired Delta vs EB at the SAME k with experiment-cluster bootstrap 95% CI; Track C whole-map f80 (fraction of acquisition budget to reach 80% of the type->ceiling gap) vs random / FEASIBLE subclass proxy / oracle. Scorer experiments/EXP-MSI-SYNPHYS/msi.py reused verbatim (vendored).",
+      "baselines": [
+        "type-informed prior (R^2 +0.118, bar to beat)",
+        "EB combined_k1 (+0.418, UNBEATEN, near-definitional)",
+        "EB combined_k5 (+0.748)",
+        "reliability ceiling (+0.864, finite-n cap, unbeaten)",
+        "Track C: random f80 0.9 / feasible subclass proxy f80 0.9 full, 0.8 EVAL (the bar) / oracle f80 0.3 (upper bound)",
+        "A1_matched heteroscedastic estimator (DOWNGRADED: efficiency-only k>=2, ties EB at k=1; k5 Delta +0.024 CI [+0.017,+0.032])",
+        "B1 learned covariate selector (FALSIFIED: ties the feasible proxy, EVAL AUC Delta +0.012 CI [-0.015,+0.039])"
+      ],
+      "data": {
+        "provider": "ALLEN",
+        "dataset": "Allen SynPhys medium DB (synphys_r2.0_medium.sqlite) -- measured per-connection synaptic efficacy, mammalian cortex",
+        "access": "public",
+        "license_redistribution": "reference-only (SynPhys license confirmation pending; never committed/re-hosted)"
+      },
+      "compute": "CPU-only",
+      "wired_into_neuralmodel_scorer": false,
+      "honest_scope": "QUANTIFICATION of the measurement-necessity result on scalar first-pulse efficacy, mammalian cortex, detectable connections only (lower bound), estimation-theoretic -- NOT new biology, NOT reconstruction/identity/consciousness; does not transfer to C. elegans. The max-fidelity task is near-saturated (k=1 unbeaten + near-definitional; ceiling 0.864 a hard wall; two competitive attempts DOWNGRADED/FALSIFIED by independent review and preserved faithfully). Track C active-selection is retained as a reference challenge: feasible selectors to date ~= the subclass proxy, the oracle (f80 0.3) is UNREACHED -- a negative baseline framed as an OPEN, falsifiable competitor invitation, not an eliminated question.",
+      "how_to_run": {
+        "inspect": "python benchmarks/toolkit/cli.py inspect VOYAGER-MSI-001",
+        "read_benchmark": "benchmarks/voyager-msi/BENCHMARK.md",
+        "submission_template": "benchmarks/voyager-msi/submission_template/",
+        "note": "scored by its own experiment evaluator; not yet wired into the toolkit's NeuralModel interface."
+      }
+    },
+    {
+      "id": "VOYAGER-IBL-RECON-001",
+      "family": "scientific",
+      "title": "IBL Brain-Wide Map Population / Single-Trial Neural Reconstruction (co-smoothing bits/spike)",
+      "status": "build-ready",
+      "maturity": "build-ready",
+      "task": "On the IBL Brain-Wide Map, how well can a method reconstruct a set of HELD-OUT neurons' single-trial binned spike activity from the SIMULTANEOUSLY-RECORDED held-in population of the same session (co-smoothing bits/spike), and can it beat the reviewed reduced-rank Poisson baseline toward the linear ceiling? No connectome/weights are used (functional-without-weights).",
+      "inputs": null,
+      "target": null,
+      "metric": "held-out-neuron co-smoothing bits/spike (NLB co-bps; pooled Poisson (LL_model-LL_null)/(sum spikes*ln2) over held-out neurons x 50 ms bins) vs a per-neuron mean-rate null (and reported vs a condition-PSTH null); neuron ~75/25 + 4-fold trial split (seed 7), [-0.5,+1.0] s window, k=8 reduced-rank latent; paired Delta vs the k=8 reduced-rank Poisson baseline with a bootstrap 95% CI over mice. Scorer experiments/EXP-IBL-RECON/hardening.py co-smoothing core reused verbatim (vendored).",
+      "baselines": [
+        "per-neuron mean-rate null (co-bps 0.0, floor)",
+        "condition-PSTH population/stimulus-only (co-bps +0.067, N=26)",
+        "co-smoothing own-population k=8 reduced-rank Poisson (co-bps +0.256 CI [0.211,0.304], N=26 -- THE RECONSTRUCTION BAR)",
+        "full-rank linear ceiling (co-bps +0.292 CI [0.241,0.345]; k=8 reaches 88% of it)",
+        "within-condition shuffle null (co-bps -0.146 -- collapses+reverses, sanity)",
+        "rung-3 LFADS-lite GRU: nonlinear does NOT beat the linear ceiling (GRU-ceiling -0.026 CI [-0.056,-0.0005], a documented NEGATIVE)",
+        "SECONDARY measurement-requirement diagnostic (DOWNGRADED from an individual-specificity claim): own single-trial 0.265 vs pooled-aligned-other 0.072; own_cond - other_pooled = -0.012 (condition tuning GENERIC across mice)"
+      ],
+      "data": {
+        "provider": "DANDI",
+        "dataset": "IBL Brain-Wide Map (DANDI:000409) -- 139 mice, one shared visual-decision task; per-session processed NWB (spike_times + trials)",
+        "access": "public",
+        "license_redistribution": "link-not-mirror: CC-BY-4.0, streamed from DANDI via remfile byte-range; NEVER committed / NEVER re-hosted (submitters fetch from DANDI)"
+      },
+      "compute": "CPU-only (GPU rung-3 pilot was a bounded 0.044 GPU-h probe; the shipped baseline is CPU)",
+      "wired_into_neuralmodel_scorer": false,
+      "honest_scope": "POPULATION / SINGLE-TRIAL neural reconstruction (co-smoothing bits/spike) on the IBL BWM -- NOT individual-specific reconstruction and NOT a persistent individual fingerprint. The individual-specificity claim was DOWNGRADED by adversarial review (CLM-IBL-CROSSMOUSE-OWNPOP-REQUIRED-SINGLETRIAL-SURVIVES-DOWNGRADED): the 'individual advantage' IS the standard single-trial-vs-condition-PSTH co-smoothing gap (definitionally own-animal); condition/stimulus tuning is GENERIC across mice (a pooled aligned donor model meets-or-beats a target's own condition means). Genuine value: (1) IBL BWM had NO existing co-smoothing/reconstruction leaderboard -> Voyager sets the bar on a 139-mouse open substrate; (2) ships the scoped measurement-requirement finding as a documented SECONDARY diagnostic. No new biology / identity / consciousness.",
+      "how_to_run": {
+        "inspect": "python benchmarks/toolkit/cli.py inspect VOYAGER-IBL-RECON-001",
+        "read_benchmark": "benchmarks/voyager-ibl-recon/BENCHMARK.md",
+        "submission_template": "benchmarks/voyager-ibl-recon/submission_template/",
+        "note": "scored by its own experiment evaluator; not yet wired into the toolkit's NeuralModel interface."
+      }
+    },
+    {
       "id": "OBRI-AGENT-BENCH-FLAW",
       "family": "agent",
       "title": "Detect a Flawed Scientific Claim",

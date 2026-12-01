@@ -1,0 +1,76 @@
+{
+  "benchmark_id": "VOYAGER-IBL-RECON-001",
+  "title": "IBL Brain-Wide Map population / single-trial neural reconstruction (co-smoothing bits/spike) -- reviewed reference baselines",
+  "status": "build-ready (internal); numbers are Voyager-re-run + INDEPENDENTLY REVIEWED (CROSSMOUSE_REVIEW.md). NOT a public leaderboard. Promotion to frozen/public is OWNER-GATED.",
+  "honest_framing_binding": "This is a POPULATION / SINGLE-TRIAL neural-reconstruction benchmark (held-out-neuron co-smoothing bits/spike) on the IBL Brain-Wide Map. It is NOT an individual-specific reconstruction benchmark and carries NO individual-fingerprint claim. The individual-specificity claim was DOWNGRADED by adversarial review (CLM-IBL-CROSSMOUSE-OWNPOP-REQUIRED-SINGLETRIAL-SURVIVES-DOWNGRADED): the 'individual advantage' IS the standard single-trial-vs-condition-PSTH co-smoothing gap, which is definitionally own-animal; condition/stimulus tuning is GENERIC across mice (a pooled aligned donor model meets-or-beats a target's own condition means). The genuine documented results are (1) a reconstruction leaderboard where none existed on IBL BWM, and (2) the scoped measurement-requirement finding below.",
+  "generated_from": [
+    "experiments/EXP-IBL-RECON/HARDENING.md + results_hardened.json (N=26 confound-battery headline; review-authoritative co-bps table)",
+    "experiments/EXP-IBL-RECON/FEASIBILITY.md + results.json (6-mouse feasibility baseline + k-latent saturation sweep)",
+    "experiments/EXP-IBL-RECON/gpu/PILOT_RESULT.md + gpu/results_gpu.json (rung-3 LFADS-lite GRU: nonlinear does NOT beat the linear ceiling, 93a8885-class result)",
+    "experiments/EXP-IBL-RECON/CROSSMOUSE.md + CROSSMOUSE_REVIEW.md + results_crossmouse.json (measurement-requirement diagnostic; DOWNGRADE)"
+  ],
+  "metric": {
+    "co_bps": "co-smoothing bits/spike = pooled (LL_model - LL_null) / (Sum spikes * ln2), Poisson, over held-out neurons x time bins (held-out-neuron / held-out-time). Null (a) = per-neuron mean rate (standard NLB co-bps); null (b) = condition-PSTH (isolates single-trial structure beyond the stimulus).",
+    "window_s": [-0.5, 1.0], "bin_s": 0.05, "n_bins": 30,
+    "latent": "reduced-rank Poisson, k=8 (the baseline linear-saturation point)",
+    "determinism": "per-session neuron held-in/held-out ~75/25 split and disjoint 4-fold trial CV seeded (SEED=7); window/bins/k frozen; QC = ibl_quality_score-ranked, firing_rate >= 1 Hz, cap 90 units/session",
+    "seed": 7, "n_splits": 4, "k_latent": 8, "max_units": 90, "min_fr_hz": 1.0,
+    "uncertainty": "nonparametric bootstrap over mice (B=5000), CI-separation = CI-lower > 0"
+  },
+  "scope_binding": "Population / single-trial neural reconstruction (co-smoothing) on the IBL Brain-Wide Map (DANDI:000409), 50 ms-binned stimulus-locked windows, reduced-rank linear latent regime. This is open-data REPRODUCIBILITY, NOT blind competitive validation, and NOT individual-specific reconstruction. No connectome / synaptic weights are used (functional-without-weights). Does NOT claim a persistent individual fingerprint.",
+
+  "fidelity_baselines_reviewed": {
+    "role": "The reconstruction bars (held-out-neuron co-bps vs mean-rate null unless noted). From the N=26 confound-hardening run (HARDENING.md, review-authoritative), bootstrap 95% CI over mice.",
+    "population_mean_null": {"co_bps": 0.0, "role": "floor (the per-neuron mean-rate null itself = 0 by definition)"},
+    "condition_psth_population": {"co_bps": 0.067, "ci95": [0.048, 0.087], "n": 26, "role": "stimulus/condition-PSTH baseline (the 'population / stimulus-only' model). 25/26 > 0. NB: choice did not sign-code in this processed-NWB extraction, so 'condition' = signed-contrast level only."},
+    "cosmooth_individual_own_population": {"co_bps": 0.256, "ci95": [0.211, 0.304], "n": 26, "role": "THE HEADLINE reconstruction bar: own simultaneously-recorded held-in population -> held-out neurons, k=8 reduced-rank Poisson. 26/26 > 0."},
+    "cosmooth_vs_psth_single_trial": {"co_bps": 0.189, "ci95": [0.147, 0.235], "n": 26, "role": "co-smoothing measured against the condition-PSTH null = the single-trial-beyond-stimulus structure. Equals delta(cosmooth_vs_mean - psth_vs_mean) exactly (pooled LL ratio; verified per-mouse < 1e-6). This is the standard single-trial-vs-PSTH gap -- NOT an individual fingerprint."},
+    "within_condition_shuffle_null": {"co_bps": -0.146, "ci95": [-0.208, -0.093], "n": 26, "role": "sanity null: shuffling held-in trajectories across trials of the SAME condition destroys single-trial alignment -> collapses AND reverses the signal (25/26 < 0). Co-smoothing must beat this."},
+    "task_covariate_glm_encoding": {"co_bps": -0.007, "ci95_approx": [-0.019, 0.005], "role": "encoding GLM from task labels only ~ 0 (feasibility 6-mouse): predictive power is in population co-activity, not task labels (FwoW)."},
+    "linear_full_rank_ceiling": {"co_bps": 0.292, "ci95": [0.241, 0.345], "n": 26, "role": "best achievable LINEAR co-smoothing (all held-in dims, ridged) = the finite-n LINEAR CAPACITY CEILING. k=8 reaches 88% of it [0.85, 0.92] -> k~8 linear near-saturated."},
+    "k_latent_saturation_sweep": {"k2": 0.207, "k4": 0.227, "k8": 0.233, "k16": 0.227, "role": "reduced-rank saturation (6-mouse feasibility): co-bps saturates at k~8; residual single-trial structure above it is nonlinear/temporal."},
+    "reliability": {"splithalf_delta_corr": 0.92, "splithalf_ci95": [0.75, 0.99], "role": "per-mouse delta reproduces across disjoint trial halves (r=0.92) -> signal is reliable, not a small-n accident. NB: the IBL task has NO identical-stimulus repeats, so a formal single-trial noise ceiling is not defined; split-half delta stability + the linear-capacity ceiling are the honest reliability proxies."},
+    "confound_battery_survival_N26": {
+      "role": "The headline Delta(individual - population) = +0.189 survives every CPU confound control at N=26 (HARDENING.md Sec 3). Reported here as reconstruction robustness, NOT as an individuality claim.",
+      "area_matched_delta": {"co_bps": 0.202, "ci95": [0.137, 0.277], "survives": true},
+      "yield_matched_delta": {"co_bps": 0.165, "ci95": [0.108, 0.237], "survives": true},
+      "condition_balanced_delta": {"co_bps": 0.250, "ci95": [0.199, 0.306], "survives": true},
+      "corr_delta_n_units": {"r": -0.24, "ci95": [-0.56, -0.15], "note": "negative -> NOT a unit-count artifact"},
+      "corr_delta_accuracy": {"r": -0.42, "ci95": [-0.76, -0.01], "note": "mild negative -> NOT a performance-inflation artifact"}
+    }
+  },
+
+  "rung3_gpu_pilot_nonlinear": {
+    "role": "Reference: does a nonlinear/temporal sequence model beat the LINEAR ceiling? HONEST NOTE: it does NOT. (gpu/PILOT_RESULT.md; 5 session-disjoint mice, RTX 4060 Ti, 0.044 GPU-h, no data committed.)",
+    "model": "LFADS-lite -- BiGRU encoder over the held-in population -> autonomous GRU generator -> linear factors -> Poisson readout for all neurons (held-out predicted from held-in only). One fixed config (h=64, factors=24), no sweep, deterministic latent.",
+    "gru_minus_linear_ceiling": {"co_bps": -0.0258, "ci95": [-0.0558, -0.0005], "frac_pos": "1/5", "verdict": "HOLD -- the entire 95% CI is below zero; recurrent temporal nonlinearity does NOT add over the linear latent on this 50 ms-binned stimulus-locked metric. A publishable NEGATIVE."},
+    "gru_minus_k8_baseline": {"co_bps": 0.0423, "ci95": [0.0040, 0.0762], "frac_pos": "4/5", "note": "the GRU DOES beat the rank-8 reduced-rank baseline (adds over a rank-8 latent) but converges to ~= full-rank linear capacity and finds no structure beyond it. ~0.24 co-bps is the rung-3 GRU absolute reconstruction level."},
+    "note": "These 5 sessions skew higher-signal than the N=26 aggregate (ceiling 0.407 vs 0.289); the controlled quantity is the WITHIN-session GRU-ceiling contrast."
+  },
+
+  "measurement_requirement_diagnostic_SECONDARY": {
+    "role": "SECONDARY diagnostic, NOT a leaderboard metric and NOT an individual-fingerprint claim. Documents the scoped measurement-requirement finding: own simultaneous recording is required for single-trial reconstruction; no other-animal / pooled prior substitutes. Condition structure is all that transfers.",
+    "source": "experiments/EXP-IBL-RECON/CROSSMOUSE.md + CROSSMOUSE_REVIEW.md (N=26 targets, ridge alignment; INDEPENDENTLY REVIEWED -> DOWNGRADED).",
+    "own_single_trial_co_bps": {"co_bps": 0.265, "ci95": [0.211, 0.324], "role": "OWN single-trial held-in population -> held-out neurons."},
+    "own_condition_ceiling_co_bps": {"co_bps": 0.059, "ci95": [0.042, 0.078], "role": "OWN condition-averaged latent (oracle condition-level ceiling, A's own, zero alignment loss). Any condition-level predictor is bounded near this."},
+    "other_mouse_aligned_co_bps": {"co_bps": 0.061, "ci95": [0.048, 0.075], "role": "literal mismatched-individual: a size/yield-matched DONOR mouse's condition-averaged latent, mapped into the target's space via a strong linear alignment (LOCO R^2 0.50-0.63), decoded to the target's held-out neurons. Averaged over 25 donors."},
+    "other_mouse_pooled_aligned_co_bps": {"co_bps": 0.072, "ci95": [0.057, 0.088], "role": "REVIEWER's fairer OTHER: all 25 donors pooled into ONE denoised condition model in target space (donor's best realistic shot)."},
+    "own_minus_other_pooled": {"co_bps": 0.194, "ci95": [0.143, 0.249], "role": "the gap to a pooled aligned donor model does NOT move vs own (+0.194 vs +0.204) -> the cap is STRUCTURAL (single-trial), not an unfair alignment artifact."},
+    "own_cond_minus_other_pooled": {"co_bps": -0.012, "ci95": [-0.022, -0.005], "frac": "pooled >= own in 25/26", "role": "KEY DOWNGRADE EVIDENCE: a pooled aligned DONOR model BEATS the target's OWN condition means. Condition/stimulus tuning is GENERIC across mice -- the OPPOSITE of individual-specificity at the tuning level."},
+    "scoped_finding": "To reconstruct a target's SINGLE-TRIAL held-out activity you must observe the target's OWN simultaneously-recorded population; no other individual's population -- even a strongly-aligned, pooled, denoised donor that meets-or-beats the target's own condition means -- substitutes. The mechanism is within-session single-trial population co-activity (the standard co-smoothing single-trial-vs-PSTH gap), which is definitionally own-animal. It is NOT a persistent individual fingerprint and NOT individual stimulus-tuning specificity.",
+    "DO_NOT": "Do NOT cite own_minus_other as an 'individual fingerprint' or 'individual-specific reconstruction'. Its single-trial component is definitionally own-animal (a donor has no paired trials with the target). What the cross-mouse control genuinely adds over the within-mouse shuffle is the NEGATIVE: condition/stimulus-contrast tuning is generic across mice."
+  },
+
+  "open_headroom_honest": {
+    "reconstruction_leaderboard": "IBL BWM has NO existing co-smoothing/reconstruction leaderboard -> this benchmark sets the bar on a 139-mouse open substrate. Beat the k=8 reduced-rank Poisson baseline (0.256 co-bps) and approach / exceed the full-rank linear ceiling (0.292). Published IBL/Maze co-bps (~0.3-0.4) exceed linear baselines via nonlinear sequence dynamics -- but the rung-3 GPU pilot found NO nonlinear headroom above the LINEAR ceiling on this 50 ms-binned stimulus-locked metric (a documented negative; a different temporal prior / raw unsmoothed spikes is an untested axis, not a promised win).",
+    "what_would_make_an_individual_claim": "Currently ABSENT (CROSSMOUSE_REVIEW Sec 5): cross-session SAME-animal transfer beating cross-animal (one session/mouse here, so untested); individual TUNING differences surviving alignment (they do not -- own_cond ~= other_pooled); an identical-stimulus-repeat single-trial noise ceiling (the IBL task has none)."
+  },
+
+  "reliability_MDE": "Bootstrap over mice (B=5000) with CI-lower > 0 as the separation rule. The minimum detectable effect is set by the per-mouse co-bps spread; the N=26 headline CI [0.211, 0.304] excludes zero with 26/26 mice positive. For a submission, a CI-separated paired Delta over the baseline across mice is the bar.",
+
+  "provenance": {
+    "note": "All numbers are extracted VERBATIM from the committed, independently-reviewed EXP-IBL-RECON result markdown/JSON. No number is recomputed or invented here. The DOWNGRADE (individual-specificity -> population/single-trial reconstruction) and the rung-3 nonlinear NEGATIVE are preserved faithfully -- honesty is a feature of this benchmark.",
+    "regenerate_reference": "IBL_RECON_DATA_DIR=<local cache dir> python benchmarks/voyager-ibl-recon/evaluate.py --reference  (needs the gitignored per-session cache; build it with experiments/EXP-IBL-RECON/hardening.py --extract 26, which streams DANDI:000409 over byte-range and commits nothing)",
+    "vendored_scorer": "benchmarks/voyager-ibl-recon/scorer/cosmooth.py (verbatim co-smoothing core from experiments/EXP-IBL-RECON/hardening.py + baseline.py primitives)"
+  }
+}

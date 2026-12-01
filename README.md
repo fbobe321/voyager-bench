@@ -25,9 +25,31 @@ each scored against the data's own reliability ceiling.
 **Scientific** (`benchmarks/obri-bench-00{1..4}`): 001 single-neuron response prediction (flagship,
 real Allen Cell Types data) · 002 same-neuron identity · 003 circuit recruitment · 004 human
 synaptic weights.
+**Scientific — reference / build-ready** (data-reproducibility benchmarks, scores are reproducible
+reference numbers rather than blind competitive validation; not on the flagship leaderboard):
+`benchmarks/voyager-msi` (**VOYAGER-MSI-001** — minimum sufficient information to reconstruct measured
+synaptic efficacy on Allen SynPhys; ships its own **downgraded/falsified** competitive attempts and
+keeps Track-C active-selection as a *negative-baseline-as-open-challenge*) ·
+`benchmarks/voyager-ibl-recon` (**VOYAGER-IBL-RECON-001** — IBL Brain-Wide Map held-out-neuron
+**co-smoothing bits/spike** on DANDI:000409, CC-BY). Honest framing is binding: VOYAGER-IBL-RECON-001
+is **population / single-trial reconstruction, NOT individual-specific** — the individual-specificity
+claim was **downgraded** by adversarial review (condition tuning is generic across mice); it ships the
+scoped measurement-requirement result as a *secondary diagnostic*.
 **Agent** (`benchmarks/obri-agent-bench-*`): FLAW · DISCOVER · EVIDENCE · REPRODUCE · CONTRIBUTE.
 
-See the per-benchmark `BENCHMARK.md` for the frozen split, baselines, metric, and reliability ceiling.
+See the per-benchmark `BENCHMARK.md` for the frozen split, baselines, metric, and reliability ceiling,
+and `docs/voyager/` for the cross-benchmark **Reconstruction Budget** synthesis and a plain-language
+findings summary.
+
+## Dual-role disclosure
+
+Voyager operates as **both** the neutral benchmark **Authority** (definitions, frozen metrics/splits,
+scorer integrity, submission validation, the leaderboard) **and** an active **competitive participant**
+(the Voyager Research Team). Any Voyager Research Team entry competes under the same published rules as
+any external submission, with **no scoring privileges, no hidden-test access, and no exemptions**. The
+Authority and the Research Team are firewalled roles on one codebase. Submissions are **PR-based and
+maintainer-reproduced**: automatic execution of untrusted submissions is **disabled** (the CI submit
+workflow under `ci/` is not enabled on this repository).
 
 ## Quickstart (flagship 001)
 

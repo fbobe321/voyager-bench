@@ -76,8 +76,22 @@ compatible versions; `list`/`inspect`/discovery still work without it.
 
 Two machine-readable surfaces, registry is the source of truth:
 
-- **[`registry.json`](registry.json)** — the full benchmark registry (4 scientific + 5 agent benches,
-  each with question, metric, baselines, data provider/license, `honest_scope`, freeze status).
+- **[`registry.json`](registry.json)** — the full benchmark registry (6 scientific + 5 agent benches,
+  each with question, metric, baselines, data provider/license, `honest_scope`, freeze status). The 5th
+  scientific bench is **`VOYAGER-MSI-001`** (Minimum Sufficient Information; `benchmarks/voyager-msi/`),
+  which wraps the reviewed EXP-MSI-SYNPHYS body — including its **downgraded/falsified** competitive
+  attempts — and retains Track-C active-selection as a *negative-baseline-as-open-challenge* reference.
+  The 6th is **`VOYAGER-IBL-RECON-001`** (IBL Brain-Wide Map population / single-trial neural
+  reconstruction; `benchmarks/voyager-ibl-recon/`): held-out-neuron **co-smoothing bits/spike** on
+  DANDI:000409 (139 mice, open CC-BY, streamed byte-range, never committed). **Honest framing is
+  binding:** this is **population / single-trial reconstruction, NOT individual-specific** — the
+  individual-specificity claim was **DOWNGRADED** by adversarial review (the "individual advantage" is
+  the standard single-trial-vs-PSTH co-smoothing gap; condition tuning is generic across mice). It
+  sets the first co-smoothing bar on IBL BWM and ships the scoped **measurement-requirement** finding
+  (own simultaneous recording required; no other-animal/pooled prior substitutes) as a **secondary
+  diagnostic**. The rung-3 GPU pilot found **no nonlinear headroom** above the linear ceiling (a
+  documented negative). Self-test (no data): `python3 benchmarks/voyager-ibl-recon/evaluate.py
+  --self-test`.
 - **[`toolkit/catalog.json`](toolkit/catalog.json)** — a **thin agent-facing index** over the
   registry with exactly the fields you need to choose and run a challenge: `id`, `task`, `inputs`,
   `target`, `metric`, `baselines`, `data` (provider / access / `license_redistribution`), `compute`,
