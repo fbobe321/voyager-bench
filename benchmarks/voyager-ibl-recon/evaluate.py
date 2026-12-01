@@ -171,12 +171,16 @@ def reference_table():
 
 
 # --------------------------------------------------------------------------- submission scoring
-def score_submission(build_fn, enforce_leak_gate=True):
+def score_submission(build_fn=None, enforce_leak_gate=True, fold_runner=None):
     """Score a ReconModel across the cached mice: per-mouse co-bps (submission vs mean-rate null)
     and the paired Delta over the k=8 reduced-rank Poisson baseline, with a bootstrap CI over mice.
     Reuses the frozen scorer's per-fold held-in representation + pooled co-bps VERBATIM; the
     submission only supplies predict_rates for the held-out neurons (leakage-clean: held-out
-    excluded from the latent, readouts train-trials only, test counts never handed to the model)."""
+    excluded from the latent, readouts train-trials only, test counts never handed to the model).
+
+    TRUSTED path: pass build_fn (reference / local model, in-process, fast, byte-identical).
+    UNTRUSTED path: pass fold_runner (benchmarks.harness.IsolatedIBLFoldRunner) -- each fold's
+    fit/predict runs in a fresh hardened subprocess. See isolated_fold_runner()."""
     ok, gate = (split_committed(strict=True) if enforce_leak_gate else split_committed(strict=False))
     vok, vmsg = verify_split_content(load_split())
     if not vok:
@@ -192,7 +196,8 @@ def score_submission(build_fn, enforce_leak_gate=True):
             per_mouse[sub] = {"skip": "too few units/trials", "U": int(U), "T": int(T)}
             continue
         held_in, held_out, folds = cosmooth.make_splits(U, T, rng)
-        r = cosmooth.score_model_session(counts, cond, held_in, held_out, folds, build_fn)
+        r = cosmooth.score_model_session(counts, cond, held_in, held_out, folds,
+                                         build_fn=build_fn, fold_runner=fold_runner)
         per_mouse[sub] = {k: (float(v) if isinstance(v, float) else v) for k, v in r.items()}
         if np.isfinite(r["submission_vs_mean"]):
             sub_v.append(r["submission_vs_mean"])
@@ -231,12 +236,35 @@ def score_submission(build_fn, enforce_leak_gate=True):
 
 # --------------------------------------------------------------------------- submission loading
 def load_submission_module(path):
+    """TRUSTED loader: import a submission module IN-PROCESS. Use ONLY for the local reference /
+    a submission that has already passed independent security review. For PUBLIC / untrusted
+    submissions use isolated_fold_runner() (subprocess isolation) instead -- never import untrusted
+    code in-process."""
     spec = importlib.util.spec_from_file_location("voyager_ibl_recon_submission", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     if not hasattr(mod, "build"):
         raise AttributeError(f"submission {path} must expose build() -> ReconModel")
     return mod
+
+
+def isolated_fold_runner(submission_path, limits=None):
+    """Build an UNTRUSTED fold runner that executes the submission's per-fold fit/predict in a
+    fresh hardened subprocess (benchmarks.harness). The bench dir + scorer dir are on the child's
+    syspath so the submission's own imports (e.g. ibl_recon_model) resolve."""
+    sys.path.insert(0, os.path.join(REPO))
+    from benchmarks.harness import IsolatedIBLFoldRunner  # local import: harness is optional
+    return IsolatedIBLFoldRunner(submission_path, limits=limits, syspath=(HERE, SCORER))
+
+
+# External/untrusted execution is DISABLED unless explicitly opted in AND independently
+# security-reviewed (owner directive S3; see benchmarks/harness/SECURITY.md). This is the
+# single gate; nothing auto-executes external submissions.
+_UNTRUSTED_ENV = "VOYAGER_ALLOW_UNTRUSTED_EXEC"
+
+
+def _untrusted_gate_ok():
+    return os.environ.get(_UNTRUSTED_ENV) == "1"
 
 
 # --------------------------------------------------------------------------- CLI
@@ -296,8 +324,21 @@ if __name__ == "__main__":
         print(json.dumps(reference_table(), indent=2, default=float))
         sys.exit(0)
     if args and args[0] == "--submission":
+        # TRUSTED in-process path: reference / already-reviewed models ONLY (executes code locally).
         mod = load_submission_module(args[1])
         # pass the FACTORY, not a live instance -> score_submission rebuilds a fresh model per fold
-        print(json.dumps(score_submission(mod.build), indent=2, default=float))
+        print(json.dumps(score_submission(build_fn=mod.build), indent=2, default=float))
+        sys.exit(0)
+    if args and args[0] == "--submission-untrusted":
+        # UNTRUSTED isolated path: GATED. Each fold runs in a fresh hardened subprocess.
+        if not _untrusted_gate_ok():
+            print(f"REFUSED: executing an external/untrusted submission is DISABLED pending "
+                  f"independent SECURITY REVIEW (owner directive S3; benchmarks/harness/SECURITY.md).\n"
+                  f"The isolation harness (subprocess + rlimit + network-block + wiped temp-fs + "
+                  f"killpg, optional bwrap namespaces) is IMPLEMENTED but auto-execution stays off.\n"
+                  f"To run a reviewed submission in isolation, set {_UNTRUSTED_ENV}=1 explicitly.")
+            sys.exit(3)
+        runner = isolated_fold_runner(args[1])
+        print(json.dumps(score_submission(fold_runner=runner), indent=2, default=float))
         sys.exit(0)
     print(__doc__)

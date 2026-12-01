@@ -12,6 +12,11 @@ This test (no real data; pure synthetic) asserts both:
   (2) SENSITIVE : the SAME memorizer with a MODULE-SHARED store (simulating the old persistent
                   cross-fold state) DOES win -> proving the test can detect memorization, so (1)
                   is a meaningful pass, not a vacuous one.
+
+EXTENDED by the Phase-11 ISOLATION work: `benchmarks/harness/test_adversarial.py` runs this and
+every OTHER persistence/gaming surface (module-state, fs/tmp/HOME cache, subprocess-persistence,
+NaN selective-omission, wrong-shape, resource-exhaustion, attempted-label-access, network) through
+the real subprocess-isolation harness. See benchmarks/harness/SECURITY.md.
 Run: python3 test_no_memorization.py   (exit 0 = pass)
 """
 import os

@@ -297,7 +297,7 @@ def load_counts(npz_path):
 
 
 # ----------------------------- submission scoring (orchestration; reuses VERBATIM helpers) ------------------
-def score_model_session(counts, cond, held_in, held_out, folds, build_fn):
+def score_model_session(counts, cond, held_in, held_out, folds, build_fn=None, fold_runner=None):
     """Score a submission ReconModel on ONE session, co-bps vs the per-neuron mean-rate null,
 
     build_fn: a zero-arg factory returning a FRESH ReconModel. A fresh instance is built PER FOLD
@@ -307,6 +307,22 @@ def score_model_session(counts, cond, held_in, held_out, folds, build_fn):
     zero real reconstruction. A fresh per-fold model cannot retain anything across folds, so held-out
     test trials (excluded from THIS fold's train) are unreachable. The stateless reference model is
     unaffected (its result is byte-identical).
+
+    fold_runner: OPTIONAL callable(Zc_tr, Y_tr, Zc_te) -> predicted rate matrix | None, used for
+    UNTRUSTED submissions. It runs the submission's fit()+predict_rates() in a FRESH, hardened
+    SUBPROCESS per fold (benchmarks.harness) so NOT EVEN module-level state / a tmp cache / shared
+    memory / a spawned child can survive across folds -- the residual channels a fresh in-process
+    object (build_fn alone) does not close. When fold_runner is None the TRUSTED in-process path is
+    used (build_fn built fresh per fold); that path is byte-identical to before. A None return (the
+    isolated child crashed / timed out / was rlimit-killed) is treated as an all-invalid fold ->
+    every held-out neuron floored to the mean-rate null (co-bps 0), never dropped-to-help.
+
+    INVALID-PREDICTION HANDLING (adversarial): a per-neuron prediction column that is non-finite
+    (NaN/inf) or a wrong-shaped output is replaced by the per-neuron mean-rate NULL (co-bps 0 floor)
+    for that neuron -- the neuron STILL counts, so a submission cannot omit the cases it would score
+    poorly on to lift its aggregate. The reference model returns finite, correctly-shaped, positive
+    rates, so this is a no-op for it (byte-identical).
+
     pooled over held-out neurons x bins. This MIRRORS cosmooth_core's own-population path exactly
     -- same z-scored, gaussian-smoothed held-in representation, same per-neuron mean-rate null,
     same >=8-spike floor, same CBPS_SANITY per-neuron blow-up drop, same pooled (LL/spikes/ln2)
@@ -316,13 +332,16 @@ def score_model_session(counts, cond, held_in, held_out, folds, build_fn):
     held-out test counts.
 
     Returns {"submission_vs_mean", "baseline_vs_mean", "delta_sub_minus_baseline",
-             "n_eval_neurons", "n_dropped"} in co-bps.
+             "n_eval_neurons", "n_dropped", "n_invalid"} in co-bps.
     """
+    if build_fn is None and fold_runner is None:
+        raise ValueError("score_model_session needs build_fn (trusted) or fold_runner (untrusted)")
     B = counts.shape[2]
     acc_sub = [0.0, 0.0]   # [sum_lldiff, sum_spikes]
     acc_base = [0.0, 0.0]
     n_eval = 0
     n_dropped = 0
+    n_invalid = 0          # held-out-neuron columns floored to the null (invalid submission output)
     for f in range(len(folds)):
         te = folds[f]
         trn = np.concatenate([folds[j] for j in range(len(folds)) if j != f])
@@ -341,14 +360,27 @@ def score_model_session(counts, cond, held_in, held_out, folds, build_fn):
         Y_tr = counts[np.ix_(trn, held_out)].transpose(0, 2, 1).reshape(ntr * B, len(held_out))
         Y_te = counts[np.ix_(te, held_out)].transpose(0, 2, 1).reshape(nte * B, len(held_out))
 
-        # FRESH model per fold (anti-memorization): a stateful submission cannot carry test-fold
-        # targets seen as y_train in OTHER folds across fit() calls.
-        model = build_fn()
-        # submission predicts held-out rates from the held-in representation ONLY (train trials for fit)
-        model.fit(Zc_tr, Y_tr)
-        lam_sub = np.asarray(model.predict_rates(Zc_te), float)
-        if lam_sub.shape != Y_te.shape:
-            raise ValueError(f"predict_rates returned {lam_sub.shape}, expected {Y_te.shape}")
+        if fold_runner is None:
+            # TRUSTED path: FRESH model per fold (anti-memorization), in-process. A stateful
+            # submission cannot carry test-fold targets seen as y_train in OTHER folds across fit()
+            # calls. Shape is asserted (the reference model is guaranteed correct; a mismatch here
+            # is an internal bug, not an adversarial submission).
+            model = build_fn()
+            model.fit(Zc_tr, Y_tr)
+            lam_sub = np.asarray(model.predict_rates(Zc_te), float)
+            if lam_sub.shape != Y_te.shape:
+                raise ValueError(f"predict_rates returned {lam_sub.shape}, expected {Y_te.shape}")
+        else:
+            # UNTRUSTED path: fit()+predict_rates() run in a fresh hardened subprocess for THIS fold
+            # only; a wrong shape / None (crash/timeout/kill) becomes an all-NaN fold -> every
+            # held-out neuron floored to the null below (penalized, never dropped-to-help).
+            lam_raw = fold_runner(Zc_tr, Y_tr, Zc_te)
+            try:
+                lam_sub = np.asarray(lam_raw, float)
+            except Exception:
+                lam_sub = None
+            if lam_sub is None or lam_sub.shape != Y_te.shape:
+                lam_sub = np.full(Y_te.shape, np.nan, dtype=float)
 
         # frozen reference readout (k=8 reduced-rank Poisson) on the SAME representation (for paired Delta)
         Uu, Ss, Vt = np.linalg.svd(Zc_tr, full_matrices=False)
@@ -366,7 +398,14 @@ def score_model_session(counts, cond, held_in, held_out, folds, build_fn):
             mean_rate = max(y_tr.mean(), 1e-3)
             null_mean = np.full_like(y_te, mean_rate, dtype=float)
             b0 = pois_ll(y_te, null_mean)
-            lam_s = np.maximum(lam_sub[:, j], 1e-9)
+            col = lam_sub[:, j]
+            if not np.all(np.isfinite(col)):
+                # INVALID prediction (NaN/inf/missing) -> score this neuron at the mean-rate NULL
+                # (co-bps 0 floor). The neuron still counts; selective omission cannot help.
+                lam_s = null_mean
+                n_invalid += 1
+            else:
+                lam_s = np.maximum(col, 1e-9)
             beta = poisson_ridge(Xlat_tr, y_tr, lam=2.0)
             lam_b = np.exp(np.clip(Xlat_te @ beta, -12, 12))
             contrib = {"sub": (pois_ll(y_te, lam_s) - b0, ns),
@@ -384,4 +423,4 @@ def score_model_session(counts, cond, held_in, held_out, folds, build_fn):
     base = _pooled(*acc_base)
     return {"submission_vs_mean": sub, "baseline_vs_mean": base,
             "delta_sub_minus_baseline": (sub - base) if (np.isfinite(sub) and np.isfinite(base)) else np.nan,
-            "n_eval_neurons": n_eval, "n_dropped": n_dropped}
+            "n_eval_neurons": n_eval, "n_dropped": n_dropped, "n_invalid": n_invalid}

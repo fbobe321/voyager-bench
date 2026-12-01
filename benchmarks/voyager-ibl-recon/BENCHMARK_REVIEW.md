@@ -39,5 +39,40 @@ state DOES win (Δ = +1.03), proving the test is sensitive and the fix is what p
 - The leak gate proves split commit-ancestry, not submission-precedence — fine for build-ready/internal; keep the
   existing honest caveat (already documented) when promoting to any competitive mode.
 
+## Phase-11 ISOLATION hardening (owner directive S3, P0) — 2026-11-30
+The fresh-object-per-fold fix (96f9b8b) closed the in-process **object-instance** channel, but a
+malicious submission could still carry test-fold targets across folds via module-level globals, a
+filesystem/tmp/HOME cache, `/dev/shm`, a spawned subprocess, or a network service (each fold's test
+trials are `y_train` in the other folds). Public submissions are now treated as **adversarial** and
+run through a shared isolation harness.
+
+**Shared harness:** `benchmarks/harness/` (used by voyager-ibl-recon **and** voyager-msi).
+**ENFORCED now (in-process, no root):** each untrusted unit (one CV fold / one MSI track) runs in a
+**fresh interpreter subprocess** (so module-level state cannot cross units) with a **wiped per-unit
+temp dir** (`cwd`/`HOME`/`TMPDIR` pointed there → relative/tempfile/`~` caches die with the unit),
+**scrubbed dataset env** (`IBL_RECON_DATA_DIR`/`OBRI_DATA_DIR`/`SYNPHYS_DIR` removed → child cannot
+read eval labels off disk), **`resource.setrlimit`** (CPU/AS/FSIZE/NOFILE), **wall-clock timeout +
+`killpg`**, a **network block**, and **`allow_pickle=False`** on the returned predictions. Invalid
+predictions (NaN/inf/missing/wrong-shape) are **floored to the per-case null** (IBL: mean-rate null
+→ co-bps 0; MSI: `mu_type`), never dropped — selective omission cannot help.
+**DOCUMENTED for production:** absolute-path FS writes, double-fork daemons and raw-syscall network
+need OS-level isolation; the harness auto-engages a **bubblewrap** net+fs+pid-namespace profile when
+the host allows unprivileged user namespaces, else these residual gaps are real → auto-execution
+stays **review-gated**. Full matrix: `benchmarks/harness/SECURITY.md`.
+
+**Trusted vs untrusted:** the local reference runs **trusted/in-process** (byte-identical:
+isolated reference reproduces trusted Δ to 0.0 on synthetic). External submissions run **untrusted**
+through the harness via `evaluate.py --submission-untrusted` / `score_submission(fold_runner=…)`,
+gated behind `VOYAGER_ALLOW_UNTRUSTED_EXEC=1`. `--submission` stays trusted-only.
+
+**Regression guard (committed):** `benchmarks/harness/test_adversarial.py` runs one real attack per
+surface through the isolated path — module-state · fs/tmp/HOME cache · subprocess-persistence · NaN
+selective-omission · wrong-shape · resource-exhaustion (killed) · attempted-label-access · network ·
+MSI omission — and asserts **each attack does NOT win** (Δ = nan or < +0.10) and invalid output is
+penalized not dropped; a sensitivity leg confirms the same memorizer **does** win in-process (Δ≈+1.0)
+so the passes are non-vacuous. The original `test_no_memorization.py` still passes.
+
 ## Status
-Build-ready; P0 closed + regression-tested; honest framing confirmed. **Public release / frozen promotion OWNER-GATED.**
+Build-ready; P0 closed + regression-tested; Phase-11 isolation ENFORCED (in-process) +
+DOCUMENTED (container); honest framing confirmed; auto-execution of external submissions remains
+**DISABLED pending independent security review**. **Public release / frozen promotion OWNER-GATED.**

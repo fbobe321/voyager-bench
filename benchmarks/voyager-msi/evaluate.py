@@ -57,6 +57,39 @@ class LeakGateError(RuntimeError):
     """Raised when the frozen protocol is not provably frozen-before-scoring."""
 
 
+# --------------------------------------------------------------------------- harness bridge
+# External/untrusted execution is DISABLED unless explicitly opted in AND independently
+# security-reviewed (owner directive S3; see benchmarks/harness/SECURITY.md). Nothing auto-runs it.
+_UNTRUSTED_ENV = "VOYAGER_ALLOW_UNTRUSTED_EXEC"
+
+
+def _untrusted_gate_ok():
+    return os.environ.get(_UNTRUSTED_ENV) == "1"
+
+
+def _harness():
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    import benchmarks.harness as h  # optional dependency; only needed for untrusted/invalid handling
+    return h
+
+
+def _floor_scalar_vector(yhat, floor, scorable):
+    return _harness().floor_scalar_vector(yhat, floor, scorable)
+
+
+def _floor_order_vector(order, scorable):
+    return _harness().floor_order_vector(order, scorable)
+
+
+def _isolated_msi_predict(path, dev_conns, eval_conns, k):
+    return _harness().isolated_msi_predict(path, dev_conns, eval_conns, k, syspath=(HERE, SCORER))
+
+
+def _isolated_msi_select(path, dev_conns, eval_conns):
+    return _harness().isolated_msi_select(path, dev_conns, eval_conns, syspath=(HERE, SCORER))
+
+
 # --------------------------------------------------------------------------- loaders
 def load_split():
     with open(SPLIT) as f:
@@ -176,9 +209,16 @@ def _enrich(rows, S):
     return out
 
 
-def score_submission_track_A(submission, k, group="pooled", enforce_leak_gate=True):
+def score_submission_track_A(submission=None, k=5, group="pooled", enforce_leak_gate=True,
+                             untrusted_path=None):
     """Track A: score an MSIModel's predict_efficacy at a FIXED budget k against the frozen
-    held-out truth, paired vs EB combined(k) at the SAME k (exp-cluster bootstrap)."""
+    held-out truth, paired vs EB combined(k) at the SAME k (exp-cluster bootstrap).
+
+    TRUSTED path: pass a live `submission` (reference / reviewed model, in-process).
+    UNTRUSTED path: pass `untrusted_path` (a submission file) -> fit()+predict_efficacy() run in a
+    fresh hardened subprocess (benchmarks.harness); the submission never sees the truth half or EVAL
+    labels. INVALID predictions (NaN/inf/raise) on a scorable EVAL connection are floored to the
+    type prior mu_type (the baseline floor), never dropped -- so selective omission cannot help."""
     ok, gate = (split_committed(strict=True) if enforce_leak_gate else split_committed(strict=False))
     vok, vmsg = verify_split_content(load_split())
     if not vok:
@@ -195,16 +235,33 @@ def score_submission_track_A(submission, k, group="pooled", enforce_leak_gate=Tr
     # G6: fit on DEV experiments only; score once on held-out EVAL experiments.
     dev_exps, eval_exps = dev_eval_masks(rows)
     dev_conns = [c for c in conns if c["exp"] in dev_exps]
-    submission.fit(dev_conns)  # contract: no truth; trains on DEV connections only
     eval_mask = np.array([rows[i]["exp"] in eval_exps for i in range(n)])
+    # a connection is SCORABLE iff the EB baseline has a value there (eval, >=k trials, finite prior)
+    scorable = np.array([bool(eval_mask[i] and len(conns[i]["meas"]) >= k and np.isfinite(conns[i]["mu_type"]))
+                         for i in range(n)])
+    # ENFORCE the budget: hand predict_efficacy a connection whose measurement half is PHYSICALLY
+    # truncated to k (a model cannot read trials it was not budgeted).
+    scor_idx = [i for i in range(n) if scorable[i]]
+    eval_conns = []
+    for i in scor_idx:
+        c_k = dict(conns[i]); c_k["meas"] = np.asarray(conns[i]["meas"], float)[:k]
+        eval_conns.append(c_k)
     yhat = np.full(n, np.nan)
-    for i, c in enumerate(conns):
-        if eval_mask[i] and len(c["meas"]) >= k and np.isfinite(c["mu_type"]):
-            # ENFORCE the measurement budget: hand predict_efficacy a connection whose
-            # measurement half is PHYSICALLY truncated to k (honor-system removed). A model
-            # cannot read trials it was not budgeted, so a low-k "win" cannot use the full half.
-            c_k = dict(c); c_k["meas"] = np.asarray(c["meas"], float)[:k]
-            yhat[i] = float(submission.predict_efficacy(c_k, k))
+    if untrusted_path is None:
+        submission.fit(dev_conns)  # contract: no truth; trains on DEV connections only
+        for pos, i in enumerate(scor_idx):
+            try:
+                yhat[i] = float(submission.predict_efficacy(eval_conns[pos], k))
+            except Exception:
+                yhat[i] = np.nan  # a per-connection failure -> invalid -> floored below
+    else:
+        yh, reason = _isolated_msi_predict(untrusted_path, dev_conns, eval_conns, k)
+        if yh is not None and len(yh) == len(scor_idx):
+            for pos, i in enumerate(scor_idx):
+                yhat[i] = yh[pos]
+        # a None / short return leaves scorable connections NaN -> floored to mu_type below
+    # INVALID-PREDICTION HANDLING: floor invalid scorable predictions to the type prior (no omission)
+    yhat, _n_floored = _floor_scalar_vector(yhat, S["mu_type"], scorable)
     # like-for-like paired comparison, EVAL connections only
     eb = np.where(eval_mask, S["comb_k"][k], np.nan)
     y_eval = np.where(eval_mask, S["y"], np.nan)
@@ -235,7 +292,8 @@ def score_submission_track_A(submission, k, group="pooled", enforce_leak_gate=Tr
     }
 
 
-def score_submission_track_C(submission, group="pooled", enforce_leak_gate=True, select_trial_budget=0):
+def score_submission_track_C(submission=None, group="pooled", enforce_leak_gate=True,
+                             select_trial_budget=0, untrusted_path=None):
     """Track C: score an MSIModel's truth-free select_order against the frozen f80 readout vs
     random / the FEASIBLE subclass proxy / the oracle upper bound. The win rule is f80 < feasible
     proxy f80 AND the curve CI-above the feasible proxy -- beating random alone is NOT a win.
@@ -259,7 +317,7 @@ def score_submission_track_C(submission, group="pooled", enforce_leak_gate=True,
     conns = _enrich(rows, S)
     n = len(rows)
     dev_exps, eval_exps = dev_eval_masks(rows)
-    submission.fit([c for c in conns if c["exp"] in dev_exps])  # fit on DEV only
+    dev_conns = [c for c in conns if c["exp"] in dev_exps]
     eval_mask = np.array([rows[i]["exp"] in eval_exps for i in range(n)])
     # cap trial access for the selector (truth-free; default 0 trials)
     eval_conns = []
@@ -268,10 +326,24 @@ def score_submission_track_C(submission, group="pooled", enforce_leak_gate=True,
         if eval_mask[i]:
             cc = dict(c); cc["meas"] = np.asarray(c["meas"], float)[:select_trial_budget]
             eval_conns.append(cc); eval_idx.append(i)
-    order_eval = np.asarray(submission.select_order(eval_conns), float)  # higher = measure earlier
+    if untrusted_path is None:
+        submission.fit(dev_conns)  # fit on DEV only
+        try:
+            order_eval = np.asarray(submission.select_order(eval_conns), float)  # higher = earlier
+        except Exception:
+            order_eval = np.full(len(eval_conns), np.nan)
+        if order_eval.shape != (len(eval_conns),):
+            order_eval = np.full(len(eval_conns), np.nan)
+    else:
+        oe, reason = _isolated_msi_select(untrusted_path, dev_conns, eval_conns)
+        order_eval = oe if (oe is not None and len(oe) == len(eval_conns)) \
+            else np.full(len(eval_conns), np.nan)
     sub_full = np.full(n, np.nan)
     for pos, i in enumerate(eval_idx):
         sub_full[i] = order_eval[pos]
+    # INVALID-SELECTION HANDLING: an invalid order among EVAL connections ranks LAST (worst),
+    # never dropped -- a selector cannot omit the edges it would rank badly.
+    sub_full, _nf = _floor_order_vector(sub_full, eval_mask)
     # restrict the frozen subset-selection readout to EVAL connections (nan elsewhere -> excluded)
     S_eval = dict(S)
     for key in ("y", "mu_type", "ceil", "subclass_resid_var"):
@@ -361,13 +433,30 @@ if __name__ == "__main__":
         print(json.dumps(reference_table(grp), indent=2, default=float))
         sys.exit(0)
     if args and args[0] == "--submission":
+        # TRUSTED in-process path: reference / already-reviewed models ONLY (executes code locally).
         mod = load_submission_module(args[1])
         track = args[2] if len(args) > 2 else "A"
         sub = mod.build()
         if track == "C":
-            print(json.dumps(score_submission_track_C(sub), indent=2, default=float))
+            print(json.dumps(score_submission_track_C(submission=sub), indent=2, default=float))
         else:
             k = int(args[3]) if len(args) > 3 else 5
-            print(json.dumps(score_submission_track_A(sub, k), indent=2, default=float))
+            print(json.dumps(score_submission_track_A(submission=sub, k=k), indent=2, default=float))
+        sys.exit(0)
+    if args and args[0] == "--submission-untrusted":
+        # UNTRUSTED isolated path: GATED. fit/predict run in a fresh hardened subprocess.
+        if not _untrusted_gate_ok():
+            print(f"REFUSED: executing an external/untrusted submission is DISABLED pending "
+                  f"independent SECURITY REVIEW (owner directive S3; benchmarks/harness/SECURITY.md).\n"
+                  f"The isolation harness is IMPLEMENTED but auto-execution stays off. "
+                  f"To run a reviewed submission in isolation, set {_UNTRUSTED_ENV}=1 explicitly.")
+            sys.exit(3)
+        path = args[1]
+        track = args[2] if len(args) > 2 else "A"
+        if track == "C":
+            print(json.dumps(score_submission_track_C(untrusted_path=path), indent=2, default=float))
+        else:
+            k = int(args[3]) if len(args) > 3 else 5
+            print(json.dumps(score_submission_track_A(untrusted_path=path, k=k), indent=2, default=float))
         sys.exit(0)
     print(__doc__)
